@@ -1,3 +1,7 @@
+// ※重要：このファイルはCI（GitHub Actions）の疎通確認および、
+// フロントエンドの基本設定（Path Alias, Vitest, Fetch Mock）が壊れていないかを
+// 監視するためのものです。削除しないでください。
+
 import { it, test, expect, vi } from 'vitest'
 import { getQuestion } from '@/features/question/api'
 

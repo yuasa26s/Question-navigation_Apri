@@ -33,7 +33,7 @@ def generate_question_mock(request, pk):
         "generated_question": "環境構築のステップ3でエラーが出ました。0.0.0.0でバインドしていますが、他に確認すべき点はありますか？",
         "is_resolved": False,
         "status": "completed",
-        "error_message": None,
+        "error_message": "NULL",
         "created_at": "2026-03-20T11:00:00Z",
         "updated_at": "2026-03-20T12:00:00Z",
     }
@@ -64,7 +64,7 @@ def get_question_mock(request, pk):
         "generated_question": "環境構築のステップ3でエラーが出ました。0.0.0.0でバインドしていますが、他に確認すべき点はありますか？",
         "is_resolved": False,
         "status": "completed",
-        "error_message": None,
+        "error_message": "NULL",
         "created_at": "2026-03-20T11:00:00Z",
         "updated_at": "2026-03-20T12:00:00Z",
     }

@@ -1,0 +1,51 @@
+name: CI (Lint and Test)
+
+on:
+  push:
+    branches: [main, init/standard-dev-env]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: project/backend
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff black pytest pytest-django
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+      - name: Run Ruff (Lint)
+        run: ruff check .
+      - name: Run Black (Format Check)
+        run: black --check .
+      - name: Run Pytest
+        run: pytest
+
+  frontend-ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: project/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: project/frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Run Lint
+        run: npm run lint
+      - name: Run Test
+        run: npm test -- --run

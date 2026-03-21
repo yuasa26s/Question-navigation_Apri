@@ -1,3 +1,5 @@
+# ※注意：このファイルはCI（GitHub Actions）の疎通確認用です。
+# 基本的なAPI構造が壊れていないかをチェックしているため、削除しないでください。
 import pytest
 from rest_framework import status
 
