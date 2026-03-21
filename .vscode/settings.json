@@ -1,0 +1,39 @@
+{
+  // --- 全般設定 ---
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.fixAll.ruff": "explicit"
+  },
+
+  // --- Python (Ruff) 設定 ---
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.codeActionsOnSave": {
+      "source.fixAll.ruff": "explicit",
+      "source.organizeImports.ruff": "explicit"
+    }
+  },
+
+  // --- TypeScript / React (Prettier & ESLint) 設定 ---
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  // --- Prettier の詳細設定 ---
+  // settings.json に直接書くことで、シングルクォートを強制します
+  "prettier.singleQuote": true,
+  "prettier.semi": true,
+  "prettier.trailingComma": "all",
+  "prettier.printWidth": 100,
+
+  // --- その他ファイル (JSON, Markdown等) ---
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+
+  // --- エラー回避用の追加設定 ---
+  "python.analysis.importFormat": "relative",
+  "ruff.path": ["ruff"]
+}

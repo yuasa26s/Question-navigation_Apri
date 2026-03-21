@@ -1,0 +1,20 @@
+import { it, test, expect, vi } from 'vitest'
+import { getQuestion } from '@/features/question/api'
+
+test('Frontend Baseline Test', () => {
+  const status = 'ready'
+  expect(status).toBe('ready')
+})
+
+it('正常にデータを取得できること', async () => {
+  const mockData = { id: 'uuid-123', generated_question: 'テスト質問' }
+
+  // fetchをモック化
+  global.fetch = vi.fn().mockResolvedValue({
+    ok: true,
+    json: () => Promise.resolve(mockData),
+  })
+
+  const result = await getQuestion('uuid-123')
+  expect(result.id).toBe('uuid-123')
+})
