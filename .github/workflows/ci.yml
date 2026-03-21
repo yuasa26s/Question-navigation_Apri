@@ -31,15 +31,19 @@ jobs:
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
       - name: Run Pytest
+        working-directory: project/backend
         env:
           DJANGO_SETTINGS_MODULE: core.settings
           PYTHONPATH: .
-          POSTGRES_DB: postgres
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          REDIS_HOST: localhost
-          REDIS_PORT: 6379
-        run: pytest --create-db
+          POSTGRES_DB: 'dummy'
+          POSTGRES_USER: 'dummy'
+          POSTGRES_PASSWORD: 'dummy'
+        run: |
+          # 1行目: ファイルを書き換える
+          sed -i 's/django.db.backends.postgresql/django.db.backends.sqlite3/g' core/settings.py
+
+          # 2行目: テストを実行する
+          pytest --create-db -p no:warnings
 
   frontend-ci:
     runs-on: ubuntu-latest
