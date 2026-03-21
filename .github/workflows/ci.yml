@@ -1,6 +1,10 @@
-name: CI（Lint/Test）
+name: CI
 
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: ['**']
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
@@ -12,27 +16,30 @@ jobs:
       run:
         working-directory: project/backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install
+
+      - name: Install dependencies
         run: |
-          pip install ruff black pytest pytest-django djangorestframework django-filter
+          python -m pip install --upgrade pip
+          pip install ruff black pytest pytest-django djangorestframework django-filter django-redis
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-      - name: Test
+
+      - name: Run Pytest
         env:
           DJANGO_SETTINGS_MODULE: core.settings
           PYTHONPATH: .
-          # --- settings.py の os.getenv に合わせる ---
           POSTGRES_DB: postgres
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          # CI環境(Ubuntu)はコンテナ名 "db" が使えないため localhost を指定
           REDIS_HOST: localhost
           REDIS_PORT: 6379
-          # テスト時に外部DB(PostgreSQL)への接続を試みないよう SQLite に切り替える設定で実行
-          run: pytest --ds=core.settings
+        run: pytest --create-db
 
   frontend-ci:
     runs-on: ubuntu-latest
@@ -40,11 +47,16 @@ jobs:
       run:
         working-directory: project/frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Install
+
+      - name: Install dependencies
         run: npm install
-      - name: Test
+
+      - name: Run Test
         run: npm run test:run
