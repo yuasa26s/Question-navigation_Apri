@@ -2,50 +2,75 @@ name: CI (Lint and Test)
 
 on:
   push:
-    branches: [main, init/standard-dev-env]
+    branches: ['**'] # すべてのブランチのPushで実行
   pull_request:
-    branches: [main]
+    branches: ['**'] # すべてのPRで実行
+
+env:
+  # --- GitHub Actions ツール自体の警告対策 ---
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
+  # --------------------------------------------------
+  # バックエンドの検問 (Python / Django)
+  # --------------------------------------------------
   backend-ci:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: project/backend
+        working-directory: project/backend # backendディレクトリ内で実行
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install ruff black pytest pytest-django
+          pip install ruff black pytest pytest-django djangorestframework django-filter
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
       - name: Run Ruff (Lint)
         run: ruff check .
+
       - name: Run Black (Format Check)
         run: black --check .
+
       - name: Run Pytest
+        env:
+          DJANGO_SETTINGS_MODULE: core.settings
+          PYTHONPATH: .
         run: pytest
 
+  # --------------------------------------------------
+  # フロントエンドの検問 (Node.js / Vitest)
+  # --------------------------------------------------
   frontend-ci:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: project/frontend
+        working-directory: project/frontend # frontendディレクトリ内で実行
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
+          # ★ Docker環境と合わせるため、アプリ実行環境は Node.js 20 を維持
           node-version: '20'
           cache: 'npm'
-          cache-dependency-path: project/frontend/package-lock.json
+          cache-dependency-path: './project/frontend/package-lock.json'
+
       - name: Install dependencies
         run: npm ci
-      - name: Run Lint
+
+      - name: Run Lint (ESLint)
         run: npm run lint
-      - name: Run Test
-        run: npm test -- --run
+
+      - name: Run Test (Vitest)
+        run: npm run test:run
