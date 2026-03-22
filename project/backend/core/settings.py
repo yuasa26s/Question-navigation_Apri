@@ -26,8 +26,12 @@ INSTALLED_APPS = [
     "rest_framework",
     # CORS
     "corsheaders",
-    # API
+    # MODEL
+    "apps.organizations",
+    "apps.users",
+    "apps.rag",
     "apps.questions",
+    "pgvector",
 ]
 
 SITE_ID = 1
