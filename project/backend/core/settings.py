@@ -107,3 +107,6 @@ CORS_ALLOWED_ORIGINS = [
 CORS_ALLOW_ALL_ORIGINS = True
 
 SWAGGER_USE_COMPAT_RENDERERS = False
+
+# BigAutoField (bigint)
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
