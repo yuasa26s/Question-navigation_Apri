@@ -31,4 +31,5 @@ urlpatterns = [
     # API - 各アプリのurls.pyを読み込む
     # 今後、authやpaymentsが増えた際もここに追加するだけでOK
     path("api/questions/", include("apps.questions.urls")),
+    path("api/payments/", include("apps.payments.urls")),
 ]
