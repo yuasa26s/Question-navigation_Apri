@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "apps.rag",
     "apps.questions",
     "pgvector",
+    "apps.payments",
 ]
 
 SITE_ID = 1
@@ -114,3 +115,15 @@ SWAGGER_USE_COMPAT_RENDERERS = False
 
 # BigAutoField (bigint)
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Stripe settings
+STRIPE_PUBLISHABLE_KEY = os.getenv("STRIPE_PUBLISHABLE_KEY")
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
+STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET")
+
+# OpenAI settings
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+
+# 決済：apps.payments
+STRIPE_SUCCESS_URL = os.getenv("STRIPE_SUCCESS_URL", "http://localhost:3000/payments/success")
+STRIPE_CANCEL_URL = os.getenv("STRIPE_CANCEL_URL", "http://localhost:3000/payments/cancel")
