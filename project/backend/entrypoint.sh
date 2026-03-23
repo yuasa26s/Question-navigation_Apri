@@ -14,11 +14,12 @@ python manage.py migrate --noinput
 # --- シーディングデータの自動投入 ---
 echo "Loading seed data..."
 
-if [ -f "apps/core/fixtures/seed_data.json" ]; then
-    python manage.py loaddata apps/core/fixtures/seed_data.json
-    echo "Seed data loaded successfully."
+if [ -f "apps/questions/management/commands/seed_data.py" ]; then
+    echo "Custom seed command found. executing..."
+    python manage.py seed_data
+    echo "Seed data synchronized successfully."
 else
-    echo "No seed data found, skipping..."
+    echo "No seed data found at apps/questions/management/commands/seed_data.py, skipping..."
 fi
 
 echo "Starting Django..."

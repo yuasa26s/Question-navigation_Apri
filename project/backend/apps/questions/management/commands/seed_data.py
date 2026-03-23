@@ -10,29 +10,31 @@ from apps.users.models import UserProfile
 
 
 class Command(BaseCommand):
-    help = "Seed fixed data: 3 Orgs with specific roles in the primary Org"
+    help = "Seed/Sync fixed data: 3 Orgs and specific team roles without wiping manual data"
 
     def handle(self, *args, **options):
-        self.stdout.write("Initializing database with 3 Organizations and specific team roles...")
+        self.stdout.write("Synchronizing database with base Organizations and team roles...")
 
-        # 既存データのクリーンアップ
-        Question.objects.all().delete()
-        KnowledgeDocument.objects.all().delete()
-        UserProfile.objects.all().delete()
-
-        # 1. 組織の作成（計3社）
+        # 1. 組織の作成・同期
         org_names = ["株式会社Aシステム", "Bテクノロジー", "Cソリューション"]
         orgs = []
         for name in org_names:
+            # get_or_create で ID を固定しつつ、既存なら取得、なければ新規作成
+            # defaults に uuid.uuid4() を入れることで、新規作成時のみ実行されます
             org, _ = Organization.objects.get_or_create(
-                name=name, defaults={"id": uuid.uuid4(), "plan": "premium", "is_active": True}
+                name=name,
+                defaults={
+                    "id": uuid.uuid4(),  # ここで使用するため import uuid は必須
+                    "plan": "premium",
+                    "is_active": True,
+                },
             )
             orgs.append(org)
 
-        # メインでテストに使うのは Aシステム (orgs[0])
         target_org = orgs[0]
 
-        # 2. ユーザーと詳細プロフィールの設定（Aシステム所属）
+        # Django標準のUserに、業務固有の属性（組織、役職）を持つProfileを紐付け
+        # 2. ユーザーと詳細プロフィールの設定
         user_configs = [
             {
                 "username": "manager_user",
@@ -56,13 +58,22 @@ class Command(BaseCommand):
 
         users_dict = {}
         for config in user_configs:
-            user, created = User.objects.get_or_create(
-                username=config["username"], defaults={"email": config["email"]}
+            # manager_user は管理画面もデータ操作も全部OKにする
+            is_manager = config["username"] == "manager_user"
+            # Userの同期
+            user, _ = User.objects.update_or_create(
+                username=config["username"],
+                defaults={
+                    "email": config["email"],
+                    "is_staff": is_manager,  # 管理画面へのログイン許可
+                    "is_superuser": is_manager,  # 全データの操作権限
+                },
             )
-            user.set_password("password123")
+            user.set_password("password2511c")
             user.save()
 
-            UserProfile.objects.get_or_create(
+            # Profileの同期
+            UserProfile.objects.update_or_create(
                 user=user,
                 defaults={
                     "organization": target_org,
@@ -72,7 +83,7 @@ class Command(BaseCommand):
             )
             users_dict[config["username"]] = user
 
-        # 3. ナレッジドキュメント（Aシステムのマネージャーが作成）
+        # 3. ナレッジドキュメント（初回作成のみ）
         docs = []
         knowledges = [
             ("開発コーディング規約", "命名規則やディレクトリ構成について。"),
@@ -80,15 +91,14 @@ class Command(BaseCommand):
             ("Git/GitHub運用フロー", "ブランチ戦略とレビューのルール。"),
         ]
         for title, content in knowledges:
-            doc = KnowledgeDocument.objects.create(
-                organization=target_org,
+            doc, _ = KnowledgeDocument.objects.get_or_create(
                 title=title,
-                content=content,
-                user=users_dict["manager_user"],
+                organization=target_org,
+                defaults={"content": content, "user": users_dict["manager_user"]},
             )
             docs.append(doc)
 
-        # 4. 質問データの作成（エンジニアとデザイナーの2人で10件）
+        # 4. サンプル質問データの作成
         contexts = [
             "APIの命名規則",
             "ボタンの共通化",
@@ -104,20 +114,26 @@ class Command(BaseCommand):
 
         members = [users_dict["assistant_eng"], users_dict["uiux_designer"]]
 
+        created_count = 0
         for i, text in enumerate(contexts):
             target_member = members[i % 2]
 
-            q = Question.objects.create(
+            q, created = Question.objects.get_or_create(
                 context=text,
                 user=target_member,
                 organization=target_org,
-                status="completed",
-                generated_question=f"【{target_member.username}】{text}の社内ルールを確認したいです。",
+                defaults={
+                    "status": "completed",
+                    "generated_question": f"【{target_member.username}】{text}の社内ルールを確認したいです。",
+                },
             )
-            q.knowledge_documents.add(docs[i % 3])
+            if created:
+                # 既存データには add しない（重複防止）
+                q.knowledge_documents.add(docs[i % 3])
+                created_count += 1
 
         self.stdout.write(
             self.style.SUCCESS(
-                "Success: 3 Orgs created. A-System has 3 specialized users and 10 questions!"
+                f"Sync Success: Base users/orgs updated. {created_count} new questions added."
             )
         )
