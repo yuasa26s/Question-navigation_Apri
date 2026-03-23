@@ -1,7 +1,14 @@
 import { getQuestion } from '@features/question/api'
+export const revalidate = 0
 
 export default async function Home() {
-  const questionId = '550e8400-e29b-41d4-a716-446655440000'
+  // 固定値ではなく環境変数から読み込む
+  const questionId = process.env.NEXT_PUBLIC_SAMPLE_QUESTION_ID
+
+  // もし環境変数が設定されていなければエラーを表示するなどの処理
+  if (!questionId) {
+    return <div>.env に NEXT_PUBLIC_SAMPLE_QUESTION_ID を設定してください</div>
+  }
 
   // 1. データを保持する変数を定義
   let question = null
@@ -28,9 +35,7 @@ export default async function Home() {
           <span className="text-sm font-semibold uppercase tracking-wide text-blue-600">
             {question.problem_type}
           </span>
-          <p className="mt-2 italic text-gray-600">
-            「{question.context}」について
-          </p>
+          <p className="mt-2 italic text-gray-600">「{question.context}」</p>
         </div>
 
         <div className="mb-4 rounded-md bg-blue-50 p-4">

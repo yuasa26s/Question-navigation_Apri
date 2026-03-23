@@ -5,6 +5,7 @@ django-cors-headers
 drf-yasg>=1.20.0
 django-allauth
 django-redis
+django-environ
 
 # Lint & Formatter
 black>=24.0

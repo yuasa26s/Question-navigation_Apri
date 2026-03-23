@@ -1,11 +1,17 @@
 import os
 from pathlib import Path
+import environ
+
+env = environ.Env()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "change-me")
 DEBUG = bool(int(os.getenv("DJANGO_DEBUG", 1)))
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "backend"]
+
+# 独自のフラグを定義
+DEBUG_ALLOW_ANY = env.bool("DEBUG_ALLOW_ANY", default=False)
 
 # Application definition
 INSTALLED_APPS = [
