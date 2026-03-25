@@ -1,13 +1,12 @@
-from django.contrib.auth import authenticate
-from rest_framework.response import Response
 from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from django.contrib.auth import authenticate
 
-@api_view(['POST'])
+@api_view(["POST"])
 def login(request):
-    email = request.data.get('email')
-    password = request.data.get('password')
+    email = request.data.get("email")
+    password = request.data.get("password")
 
-    # Djangoはusernameで認証するので一旦emailをusernameとして扱う
     user = authenticate(username=email, password=password)
 
     if user is not None:
