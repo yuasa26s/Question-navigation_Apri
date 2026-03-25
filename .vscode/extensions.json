@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "charliermarsh.ruff", // Python用
+    "ms-python.python", // Python基本
+    "esbenp.prettier-vscode", // Frontend用 (Format)
+    "dbaeumer.vscode-eslint" // Frontend用 (Lint)
+  ]
+}

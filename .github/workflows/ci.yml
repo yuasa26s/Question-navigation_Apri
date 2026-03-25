@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+  pull_request:
+    branches:
+      - develop
+      - main
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  backend-ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: project/backend
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff black pytest pytest-django djangorestframework django-filter django-redis
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Run Pytest
+        working-directory: project/backend
+        env:
+          DEBUG_ALLOW_ANY: True
+          DJANGO_SETTINGS_MODULE: core.settings
+          PYTHONPATH: .
+          POSTGRES_DB: "dummy"
+          POSTGRES_USER: "dummy"
+          POSTGRES_PASSWORD: "dummy"
+        run: |
+          # 1行目: ファイルを書き換える
+          sed -i 's/django.db.backends.postgresql/django.db.backends.sqlite3/g' core/settings.py
+
+          # 2行目: テストを実行する
+          pytest --create-db -p no:warnings
+
+  frontend-ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: project/frontend
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run Test
+        run: npm run test:run

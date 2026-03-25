@@ -1,0 +1,27 @@
+Django>=4.3
+djangorestframework
+psycopg2-binary
+django-cors-headers
+drf-yasg>=1.20.0
+django-allauth
+django-redis
+django-environ
+
+# Lint & Formatter
+black>=24.0
+ruff>=0.3
+
+# Testing
+pytest>=8.0
+pytest-django>=4.8
+pytest-cov  # テストカバレッジ用
+
+# ベクトル検索用
+pgvector
+
+# Stripe 連携用
+stripe
+django-stripe-payments
+
+# Slack公式SDK
+slack-sdk
