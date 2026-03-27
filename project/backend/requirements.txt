@@ -25,3 +25,6 @@ django-stripe-payments
 
 # Slack公式SDK
 slack-sdk
+
+# OpenAI
+openai

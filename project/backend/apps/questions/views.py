@@ -1,15 +1,16 @@
 import time
 
+from django.conf import settings
 from django.core.cache import cache
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.response import Response
-from .models import Question
-from django.conf import settings
 from rest_framework.permissions import (
     AllowAny,
     IsAuthenticated,
 )  # 初期環境疎通確認用 認証なしを許可
+from rest_framework.response import Response
+
+from .models import Question
 
 # 開発初期安全策：settingsに値がなくても False（認証あり）として動くようにする
 is_debug_allow = getattr(settings, "DEBUG_ALLOW_ANY", False)
