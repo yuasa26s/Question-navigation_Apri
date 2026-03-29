@@ -23,8 +23,8 @@ class KnowledgeDocument(models.Model):
     title = models.CharField(max_length=255, verbose_name="ドキュメントタイトル")
     content = models.TextField(verbose_name="ナレッジ本文")
 
-    # pgvector: dimensionsは使用するモデル（OpenAIなら1536）に合わせる
-    embedding = VectorField(dimensions=1536, null=True, blank=True)
+    # pgvector: dimensionsは使用するモデル（multilingual-e5-baseなら768）に合わせる
+    embedding = VectorField(dimensions=768, null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
 

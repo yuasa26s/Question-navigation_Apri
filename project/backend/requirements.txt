@@ -28,3 +28,12 @@ slack-sdk
 
 # OpenAI
 openai
+
+# ベクトル化エンジン本体
+sentence-transformers
+
+# HuggingFaceのモデルを簡単に扱うための統合ライブラリ
+langchain-huggingface
+
+# ベクトル演算を高速化するための依存ライブラリ（通常自動で入るが明記が安全）
+numpy
