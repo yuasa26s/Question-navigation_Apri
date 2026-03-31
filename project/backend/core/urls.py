@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import include, path, re_path  # includeを追加
 from drf_yasg import openapi
 from drf_yasg.views import get_schema_view
+from rest_framework import permissions
 
 # Swagger設定
 schema_view = get_schema_view(
@@ -11,6 +12,7 @@ schema_view = get_schema_view(
         description="TEAM-C APIドキュメント RAG生成、質問管理、決済機能を提供します。",
     ),
     public=True,
+    permission_classes=[permissions.AllowAny],
 )
 
 urlpatterns = [

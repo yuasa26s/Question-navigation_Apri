@@ -1,7 +1,8 @@
 import os
-from pathlib import Path
-import environ
 from datetime import timedelta
+from pathlib import Path
+
+import environ
 
 env = environ.Env()
 
@@ -137,9 +138,7 @@ STRIPE_CANCEL_URL = os.getenv("STRIPE_CANCEL_URL", "http://localhost:3000/paymen
 
 # Django Rest Frameworkの設定
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
-    ),
+    "DEFAULT_AUTHENTICATION_CLASSES": ("apps.users.authentication.CustomJWTAuthentication",),
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
@@ -155,4 +154,13 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),
     "USER_ID_FIELD": "id",
     "USER_ID_CLAIM": "user_id",
+    "AUTH_COOKIE": "access_token",  # Cookieからトークンを探す際の名前
+    "AUTH_COOKIE_HTTPONLY": True,  # セキュリティ向上
+    "AUTH_COOKIE_SAMESITE": "Lax",  # CSRF対策
 }
+
+# Next.jsからのPOST/PUT/DELETEを許可するために必須
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
