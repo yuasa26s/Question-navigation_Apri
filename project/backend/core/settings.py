@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 import environ
+from datetime import timedelta
 
 env = environ.Env()
 
@@ -133,3 +134,25 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 # 決済：apps.payments
 STRIPE_SUCCESS_URL = os.getenv("STRIPE_SUCCESS_URL", "http://localhost:3000/payments/success")
 STRIPE_CANCEL_URL = os.getenv("STRIPE_CANCEL_URL", "http://localhost:3000/payments/cancel")
+
+# Django Rest Frameworkの設定
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ),
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+}
+
+# Simple JWTの詳細設定
+# 本プロジェクトはSlack/AI連携を重視し、以下のステートレスな設定を共通基盤とします
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(hours=10),  # 開発用：有効期限10時間
+    "REFRESH_TOKEN_LIFETIME": timedelta(hours=48),  # 開発用：リフレッシュ期限48時間
+    "ROTATE_REFRESH_TOKENS": True,
+    "AUTH_HEADER_TYPES": ("Bearer",),
+    "USER_ID_FIELD": "id",
+    "USER_ID_CLAIM": "user_id",
+}

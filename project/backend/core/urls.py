@@ -29,7 +29,8 @@ urlpatterns = [
     # Admin
     path("admin/", admin.site.urls),
     # API - 各アプリのurls.pyを読み込む
-    # 今後、authやpaymentsが増えた際もここに追加するだけでOK
+    # 今後、authやpaymentsが増えた際もここに追加するだけでOK フローに合わせた順
+    path("api/auth/", include("apps.users.urls")),
     path("api/questions/", include("apps.questions.urls")),
     path("api/payments/", include("apps.payments.urls")),
 ]
