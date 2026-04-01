@@ -1,19 +1,18 @@
-import json
-
-from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
-from django.views.decorators.http import require_GET, require_POST
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework.decorators import api_view
-from rest_framework.permissions import IsAuthenticated
+from rest_framework import status
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
+
+from .utils import set_auth_cookie
 
 
 # 1. ユーザー情報取得 (JWT用)
@@ -22,8 +21,16 @@ class UserMeView(APIView):
 
     def get(self, request):
         user = request.user
-        profile = user.profile
-        org = profile.organization
+        # getattrで安全に取得（500エラーを確実に防ぐ）
+        profile = getattr(user, "profile", None)
+        org = getattr(profile, "organization", None) if profile else None
+
+        # セキュリティに配慮した一括チェック
+        if not profile or not org:
+            # どちらが欠けていても「ユーザー設定が不完全です」とだけ返す
+            return Response(
+                {"detail": "User configuration is incomplete."}, status=status.HTTP_404_NOT_FOUND
+            )
 
         return Response(
             {
@@ -59,15 +66,11 @@ class UserMeView(APIView):
     responses={200: "Successfully logged in."},
 )
 @api_view(["POST"])
-@require_POST
+@permission_classes([AllowAny])
 def login_view(request):
-    try:
-        body = json.loads(request.body)
-    except json.JSONDecodeError:
-        return JsonResponse({"detail": "Invalid JSON"}, status=400)
-
-    email = body.get("email", "").strip()
-    password = body.get("password")
+    # @api_view(["POST"]) JSONが壊れていたら、この関数が動く前にDRFが自動で 400 エラーを返す
+    email = request.data.get("email", "").strip()
+    password = request.data.get("password")
 
     # ユーザー検索（メールアドレス）
     user_obj = User.objects.filter(email__iexact=email).first()
@@ -84,31 +87,9 @@ def login_view(request):
 
     response = JsonResponse({"detail": "Successfully logged in."}, status=200)
 
-    # --- settings.py の SIMPLE_JWT 設定を参照して Cookie を焼く ---
-
-    # 1. Access Token (短命)
-    response.set_cookie(
-        key=settings.SIMPLE_JWT["AUTH_COOKIE"],  # "access_token"
-        value=str(refresh.access_token),
-        httponly=settings.SIMPLE_JWT["AUTH_COOKIE_HTTPONLY"],  # True
-        secure=not settings.DEBUG,
-        samesite=settings.SIMPLE_JWT["AUTH_COOKIE_SAMESITE"],  # "Lax"
-        max_age=int(
-            settings.SIMPLE_JWT["ACCESS_TOKEN_LIFETIME"].total_seconds()
-        ),  # 開発時：10時間を秒に変換
-    )
-
-    # 2. Refresh Token (長命)
-    response.set_cookie(
-        key="refresh_token",
-        value=str(refresh),
-        httponly=settings.SIMPLE_JWT["AUTH_COOKIE_HTTPONLY"],
-        secure=not settings.DEBUG,
-        samesite=settings.SIMPLE_JWT["AUTH_COOKIE_SAMESITE"],
-        max_age=int(
-            settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"].total_seconds()
-        ),  # 開発時：48時間を秒に変換
-    )
+    # 共通関数でクッキーをセット（DRY原則の適用）
+    set_auth_cookie(response, refresh.access_token, is_refresh=False)
+    set_auth_cookie(response, refresh, is_refresh=True)
 
     # CSRF対策
     get_token(request)
@@ -129,12 +110,11 @@ def login_view(request):
     },
 )
 @api_view(["POST"])
-@require_POST
 def logout_view(request):
     response = JsonResponse({"detail": "Successfully logged out."}, status=200)
-    response.delete_cookie("access_token")
-    response.delete_cookie("refresh_token")
-    response.delete_cookie("csrftoken")
+    response.delete_cookie("access_token", samesite="Lax")
+    response.delete_cookie("refresh_token", samesite="Lax")
+    response.delete_cookie("csrftoken", samesite="Lax")
     return response
 
 
@@ -149,7 +129,7 @@ def logout_view(request):
     },
 )
 @api_view(["GET"])
-@require_GET
+@permission_classes([AllowAny])
 def csrf_token_view(request):
     # これが @ensure_csrf_cookie と同じ役割（Cookieをセット）をしつつ、
     # かつ変数としてトークンを取得
@@ -161,7 +141,7 @@ def csrf_token_view(request):
 
 
 class CustomTokenRefreshView(APIView):
-    permission_classes = []
+    permission_classes = [AllowAny]
 
     def post(self, request):
         # 1. クッキーからリフレッシュトークンを取り出す
@@ -175,17 +155,8 @@ class CustomTokenRefreshView(APIView):
 
             response = JsonResponse({"detail": "Token refreshed successfully."}, status=200)
 
-            # 3. 新しいアクセストークンをクッキーにセット
-            response.set_cookie(
-                key=settings.SIMPLE_JWT["AUTH_COOKIE"],
-                value=str(refresh.access_token),
-                httponly=settings.SIMPLE_JWT["AUTH_COOKIE_HTTPONLY"],
-                secure=not settings.DEBUG,
-                samesite=settings.SIMPLE_JWT["AUTH_COOKIE_SAMESITE"],
-                max_age=int(settings.SIMPLE_JWT["ACCESS_TOKEN_LIFETIME"].total_seconds()),
-            )
-
-            # (拡張) リフレッシュトークンも新しくしたい場合はここでも set_cookie する
+            # 共通関数でアクセストークンのみ更新
+            set_auth_cookie(response, refresh.access_token, is_refresh=False)
 
             return response
         except (TokenError, InvalidToken):

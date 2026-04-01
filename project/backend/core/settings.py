@@ -147,16 +147,24 @@ REST_FRAMEWORK = {
 # Simple JWTの詳細設定
 # 本プロジェクトはSlack/AI連携を重視し、以下のステートレスな設定を共通基盤とします
 
+# .envから値を読み込む。なければ第2引数の「デフォルト値」を使う
+# os.getenv("変数名", デフォルト値)
+access_token_hours = int(os.getenv("ACCESS_TOKEN_LIFETIME_HOURS", 10))
+refresh_token_hours = int(os.getenv("REFRESH_TOKEN_LIFETIME_HOURS", 48))
+cookie_secure = os.getenv("AUTH_COOKIE_SECURE", "False") == "True"
+
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(hours=10),  # 開発用：有効期限10時間
-    "REFRESH_TOKEN_LIFETIME": timedelta(hours=48),  # 開発用：リフレッシュ期限48時間
+    "ACCESS_TOKEN_LIFETIME": timedelta(hours=access_token_hours),
+    "REFRESH_TOKEN_LIFETIME": timedelta(hours=refresh_token_hours),
     "ROTATE_REFRESH_TOKENS": True,
     "AUTH_HEADER_TYPES": ("Bearer",),
     "USER_ID_FIELD": "id",
     "USER_ID_CLAIM": "user_id",
-    "AUTH_COOKIE": "access_token",  # Cookieからトークンを探す際の名前
-    "AUTH_COOKIE_HTTPONLY": True,  # セキュリティ向上
-    "AUTH_COOKIE_SAMESITE": "Lax",  # CSRF対策
+    # Cookie設定
+    "AUTH_COOKIE": "access_token",
+    "AUTH_COOKIE_HTTPONLY": True,
+    "AUTH_COOKIE_SECURE": cookie_secure,
+    "AUTH_COOKIE_SAMESITE": "Lax",
 }
 
 # Next.jsからのPOST/PUT/DELETEを許可するために必須

@@ -28,4 +28,3 @@ slack-sdk
 
 # 認証
 djangorestframework-simplejwt
-dj-rest-auth
