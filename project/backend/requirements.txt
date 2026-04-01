@@ -1,5 +1,6 @@
 Django>=4.3
 djangorestframework
+djangorestframework-simplejwt
 psycopg2-binary
 django-cors-headers
 drf-yasg>=1.20.0

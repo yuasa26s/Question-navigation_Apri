@@ -25,7 +25,6 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/questions/", include("apps.questions.urls")),
     path("api/payments/", include("apps.payments.urls")),
-    path("api/accounts/", include("accounts.urls")),
     # 一時的なJWT取得エンドポイント（③実装後に削除）
     path("api/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
