@@ -1,10 +1,63 @@
+# --- ここから新規追記 (Import) ---
+import json
+import stripe
+from django.conf import settings
+from django.http import HttpResponse
+from rest_framework.permissions import IsAuthenticated
+from .services import StripeService  # 自作サービス
+
+# --- ここまで新規追記 ---
+
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+stripe.api_key = settings.STRIPE_SECRET_KEY
+
+# --- ここから新規追記 (Checkout用) ---
+
+
+class CreateCheckoutSessionView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        """
+        Stripeの決済画面URLを発行するエンドポイント
+        """
+        # TODO: 1. 現在のユーザーに紐づく Organization を取得
+        # TODO: 2. 組織内のアクティブユーザー数をカウント
+
+        try:
+            # TODO: 上記で取得した org と user_count を使って
+            # StripeService.create_checkout_session(org, user_count) を呼び出し、
+            # 返ってきた URL をフロントエンドに返却する
+            return Response({"url": "IMPLEMENT_ME_WITH_SERVICE"}, status=status.HTTP_200_OK)
+        except Exception as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+
+# --- ここまで新規追記 ---
+
 
 class StripeWebhookView(APIView):
     def post(self, request, *args, **kwargs):
-        # 今は中身を解析せず、単に「届いたよ」と200を返すだけ
+        # 1. 生存確認用ログ（環境構築が壊れていないか確認するために残す）
         print("🚀 Webhook received!")
+
+        # TODO: StripeService.sync_subscription_status を呼ぶロジック
+
+        # TODO: 本番運用ではここに「Stripe署名検証」を追加する
+        # payload = request.body
+        # sig_header = request.META.get('HTTP_STRIPE_SIGNATURE')
+
+        # 2. ロジックの呼び出し口
+        # event_data = json.loads(request.body)
+        # data_obj = event_data['data']['object']
+
+        # 1. checkout.session.completed 時は metadata['organization_id'] から組織を特定する
+        # 2. それ以降の更新イベント時は data_obj['customer'] (StripeID) から組織を特定する
+        # 3. 最後に StripeService.sync_subscription_status(data_obj) を呼んでDB更新
+
+        # 疎通確認が取れているこのレスポンスを維持
+
         return Response({"status": "success"}, status=status.HTTP_200_OK)
