@@ -1,14 +1,11 @@
 # --- ここから新規追記 (Import) ---
-import json
 import stripe
 from django.conf import settings
-from django.http import HttpResponse
-from rest_framework.permissions import IsAuthenticated
-from .services import StripeService  # 自作サービス
+from drf_yasg.utils import swagger_auto_schema
 
 # --- ここまで新規追記 ---
-
 from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -20,6 +17,7 @@ stripe.api_key = settings.STRIPE_SECRET_KEY
 class CreateCheckoutSessionView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @swagger_auto_schema(responses={200: "URL mapping..."})
     def post(self, request):
         """
         Stripeの決済画面URLを発行するエンドポイント
@@ -40,6 +38,7 @@ class CreateCheckoutSessionView(APIView):
 
 
 class StripeWebhookView(APIView):
+    @swagger_auto_schema(responses={200: "OK"})
     def post(self, request, *args, **kwargs):
         # 1. 生存確認用ログ（環境構築が壊れていないか確認するために残す）
         print("🚀 Webhook received!")

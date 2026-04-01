@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import StripeWebhookView, CreateCheckoutSessionView
+from .views import CreateCheckoutSessionView, StripeWebhookView
 
 urlpatterns = [
     path("webhook/", StripeWebhookView.as_view(), name="stripe-webhook"),
