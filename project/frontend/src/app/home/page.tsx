@@ -1,13 +1,13 @@
-import Header from '@/features/question/components/common/Header'
+import Header from '@/features/question/components/flow/Header'
 
 export default function Home() {
   return (
     <div className="min-h-screen bg-gray-50 p-8">
     {/*min-h-screen:画面いっぱいに高さを広げる　bg-gray-50:背景色をグレー５０　p-8:余白の大きさ  */}
     <Header />
-      <p className="text-center text-sm text-gray-500">言語化サポートツール</p>
+      <p className="text-center text-lg text-gray-500 mt-10">言語化サポートツール</p>
       <h1 className="text-3xl font-bold text-center mb-8">しつもんナビ</h1>
-      <div className="flex gap-4 justify-center mb-8">
+      <div className="flex gap-4 justify-center mb-8 mt-20">
       {/* flex:中の要素を横並び */}
         <div className="bg-yellow-200 p-6 rounded-lg w-48">
         {/*rounded-lg:角を丸く  */}
