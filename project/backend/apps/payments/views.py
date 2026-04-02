@@ -33,8 +33,18 @@ class CreateCheckoutSessionView(APIView):
             # StripeService.create_checkout_session(org, user_count) を呼び出し、
             # 返ってきた URL をフロントエンドに返却する
             return Response({"url": "IMPLEMENT_ME_WITH_SERVICE"}, status=status.HTTP_200_OK)
-        except Exception as e:
+        # Stripe固有のエラー（カード拒否や設定ミスなど）
+        except stripe.error.StripeError as e:
+            logger.error(f"Stripe API Error: {e}")
             return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+        # それ以外の予期せぬエラー（DBエラーやバグ）
+        except Exception:
+            logger.exception("Unexpected error in CreateCheckoutSessionView")
+            return Response(
+                {"error": "Internal server error occurred."},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
 
 # --- ここまで新規追記 ---
