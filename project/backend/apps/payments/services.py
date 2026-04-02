@@ -1,9 +1,9 @@
 import logging
 from datetime import datetime
+from datetime import timezone as dt_tz
 
 import stripe
 from django.conf import settings
-from django.utils import timezone
 
 from apps.organizations.models import Organization
 
@@ -74,9 +74,8 @@ class StripeService:
             # UNIXタイムをDjangoのDateTimeField(UTC)に変換
             period_end_unix = stripe_subscription_obj.get("current_period_end")
             if period_end_unix:
-                org.current_period_end = timezone.make_aware(
-                    datetime.fromtimestamp(period_end_unix)
-                )
+                # tz引数を追加してシステム依存を排除
+                org.current_period_end = datetime.fromtimestamp(period_end_unix, tz=dt_tz.utc)
 
             # 有効判定 (active または trialing なら利用可能とする)
             org.is_active = org.subscription_status in ["active", "trialing"]
