@@ -110,6 +110,7 @@ def login_view(request):
     },
 )
 @api_view(["POST"])
+@permission_classes([IsAuthenticated])
 def logout_view(request):
     response = JsonResponse({"detail": "Successfully logged out."}, status=200)
     response.delete_cookie("access_token", samesite="Lax")
