@@ -2,14 +2,16 @@
 import stripe
 from django.conf import settings
 from drf_yasg.utils import swagger_auto_schema
+import logging
 
 # --- ここまで新規追記 ---
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
+logger = logging.getLogger(__name__)
 
 # --- ここから新規追記 (Checkout用) ---
 
@@ -38,10 +40,13 @@ class CreateCheckoutSessionView(APIView):
 
 
 class StripeWebhookView(APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
     @swagger_auto_schema(responses={200: "OK"})
     def post(self, request, *args, **kwargs):
-        # 1. 生存確認用ログ（環境構築が壊れていないか確認するために残す）
-        print("🚀 Webhook received!")
+        # 1. 生存確認用ログ
+        logger.info("Stripe Webhook received: Starting processing...")
 
         # TODO: StripeService.sync_subscription_status を呼ぶロジック
 
