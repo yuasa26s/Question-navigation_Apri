@@ -1,8 +1,9 @@
 # --- ここから新規追記 (Import) ---
+import logging
+
 import stripe
 from django.conf import settings
 from drf_yasg.utils import swagger_auto_schema
-import logging
 
 # --- ここまで新規追記 ---
 from rest_framework import status
