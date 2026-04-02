@@ -10,6 +10,7 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from .serializers import StripeCheckoutSerializer
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
 logger = logging.getLogger(__name__)
@@ -20,7 +21,10 @@ logger = logging.getLogger(__name__)
 class CreateCheckoutSessionView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @swagger_auto_schema(responses={200: "URL mapping..."})
+    @swagger_auto_schema(
+        responses={200: StripeCheckoutSerializer()},
+        operation_description="Stripeの決済セッションを作成し、決済画面のURLを返却します。",
+    )
     def post(self, request):
         """
         Stripeの決済画面URLを発行するエンドポイント
