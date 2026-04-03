@@ -77,6 +77,9 @@ class StripeWebhookView(APIView):
         # 1. checkout.session.completed 時は metadata['organization_id'] から組織を特定する
         # 2. それ以降の更新イベント時は data_obj['customer'] (StripeID) から組織を特定する
         # 3. 最後に StripeService.sync_subscription_status(data_obj) を呼んでDB更新
+        # TODO: 3での戻り値の確認
+        # 注: 組織が見つからない（Noneが返る）場合でも、400系ではなく200 OKを返却すること。
+        # (Stripeからの再送ループを防ぎつつ、内部ログでエラーを追跡するため)
 
         # 疎通確認が取れているこのレスポンスを維持
 
