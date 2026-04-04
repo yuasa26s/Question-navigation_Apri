@@ -13,6 +13,14 @@ class RagService:
         )
         self.openai_client = OpenAI(api_key=settings.OPENAI_API_KEY)
 
+    def update_all_embeddings(self):
+        target_docs = KnowledgeDocument.objects.filter(embedding__isnull=True)
+        for doc in target_docs:
+            # passage: E5モデルはプレフィックスを付ける
+            doc.embedding = self.embeddings.embed_query(f"passage: {doc.content}")
+            doc.save()
+        return f"{target_docs.count()}件を処理しました"
+
     def search_relevant_documents(self, query_text, organization_id, limit=3):
         query_vector = self.embeddings.embed_query(f"query: {query_text}")
         return (
