@@ -1,4 +1,3 @@
-from django.core.cache import cache
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
@@ -24,7 +23,7 @@ def get_question_or_404(pk, user):
     try:
         profile = user.profile
         is_admin = profile.role == "admin"
-    except Exception:
+    except UserProfile.DoesNotExist:
         is_admin = False
 
     if is_admin:
@@ -34,42 +33,7 @@ def get_question_or_404(pk, user):
 
 
 # ----------------------------------------------------------------
-# POST /questions
-# ----------------------------------------------------------------
-@api_view(["POST"])
-@permission_classes([IsAuthenticated])
-def create_question(request):
-    """
-    質問を新規作成する
-    - problem_type / tried は null 許可
-    - context は10文字以上必須
-    """
-    serializer = QuestionCreateSerializer(data=request.data)
-    if not serializer.is_valid():
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-    try:
-        organization = request.user.profile.organization
-    except Exception:
-        return Response(
-            {"detail": "組織情報が取得できませんでした。"},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
-
-    question = serializer.save(
-        user=request.user,
-        organization=organization,
-        status="draft",
-    )
-
-    return Response(
-        QuestionSerializer(question).data,
-        status=status.HTTP_201_CREATED,
-    )
-
-
-# ----------------------------------------------------------------
-# GET /questions
+# GET /questions  /  POST /questions
 # ----------------------------------------------------------------
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
@@ -111,14 +75,6 @@ def list_and_create_questions(request):
             QuestionSerializer(question).data,
             status=status.HTTP_201_CREATED,
         )
-
-    if is_admin:
-        questions = Question.objects.filter(organization=organization)
-    else:
-        questions = Question.objects.filter(user=request.user)
-
-    serializer = QuestionSerializer(questions, many=True)
-    return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 # ----------------------------------------------------------------
@@ -217,6 +173,7 @@ def generate_question(request, pk):
     question.save(update_fields=["status"])
 
     try:
+        # 循環インポート回避のため関数内インポート
         from apps.rag.logic.rag_service import (
             generate_question_text,
             search_relevant_documents,
@@ -304,6 +261,7 @@ def refine_question(request, pk):
     question.save(update_fields=["status"])
 
     try:
+        # 循環インポート回避のため関数内インポート
         from apps.rag.logic.rag_service import refine_question_text
 
         result = refine_question_text(
@@ -316,7 +274,7 @@ def refine_question(request, pk):
         question.save(update_fields=["generated_question", "status", "updated_at"])
 
     except Exception as e:
-        question.status = "completed"
+        question.status = "failed"  # generate_question と統一
         question.error_message = str(e)
         question.save(update_fields=["status", "error_message", "updated_at"])
 
@@ -350,5 +308,3 @@ def resolve_question(request, pk):
 
     question = serializer.save()
     return Response(QuestionSerializer(question).data, status=status.HTTP_200_OK)
-
-

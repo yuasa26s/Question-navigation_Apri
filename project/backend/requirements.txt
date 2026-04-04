@@ -22,7 +22,6 @@ pgvector
 
 # Stripe 連携用
 stripe
-django-stripe-payments
 
 # Slack公式SDK
 slack-sdk
