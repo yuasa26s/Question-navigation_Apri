@@ -26,4 +26,3 @@ django-stripe-payments
 
 # Slack公式SDK
 slack-sdk
-django-environ
