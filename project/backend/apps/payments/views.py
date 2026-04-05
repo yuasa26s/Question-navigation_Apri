@@ -3,6 +3,7 @@ import json
 import logging
 
 import stripe
+from django.conf import settings
 from drf_yasg.utils import swagger_auto_schema
 
 # --- ここまで新規追記 ---
@@ -16,6 +17,7 @@ from apps.organizations.models import Organization
 from .serializers import StripeCheckoutSerializer
 from .services import StripeService
 
+stripe.api_key = settings.STRIPE_SECRET_KEY
 logger = logging.getLogger(__name__)
 
 # --- ここから新規追記 (Checkout用) ---
