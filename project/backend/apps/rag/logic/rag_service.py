@@ -1,3 +1,5 @@
+import json
+
 from django.conf import settings
 from langchain_huggingface import HuggingFaceEmbeddings
 from openai import OpenAI
@@ -75,8 +77,6 @@ class RagService:
                 messages=[{"role": "user", "content": prompt}],
                 response_format={"type": "json_object"},
             )
-
-            import json
 
             res_json = json.loads(response.choices[0].message.content)
 
