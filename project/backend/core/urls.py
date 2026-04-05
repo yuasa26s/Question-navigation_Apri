@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import include, path, re_path  # includeを追加
 from drf_yasg import openapi
 from drf_yasg.views import get_schema_view
+from rest_framework import permissions
 
 # Swagger設定
 schema_view = get_schema_view(
@@ -11,6 +12,7 @@ schema_view = get_schema_view(
         description="TEAM-C APIドキュメント RAG生成、質問管理、決済機能を提供します。",
     ),
     public=True,
+    permission_classes=[permissions.AllowAny],
 )
 
 urlpatterns = [
@@ -29,7 +31,8 @@ urlpatterns = [
     # Admin
     path("admin/", admin.site.urls),
     # API - 各アプリのurls.pyを読み込む
-    # 今後、authやpaymentsが増えた際もここに追加するだけでOK
+    # 今後、authやpaymentsが増えた際もここに追加するだけでOK フローに合わせた順
+    path("api/auth/", include("apps.users.urls")),
     path("api/questions/", include("apps.questions.urls")),
     path("api/payments/", include("apps.payments.urls")),
 ]
