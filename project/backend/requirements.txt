@@ -24,3 +24,6 @@ stripe
 
 # Slack公式SDK
 slack-sdk
+
+# 認証
+djangorestframework-simplejwt
