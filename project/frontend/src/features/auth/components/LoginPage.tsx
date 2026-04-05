@@ -1,10 +1,10 @@
-import LoginForm from "./LoginForm";
+import LoginForm from './LoginForm'
 
 export default function LoginPage() {
   return (
     <main className="min-h-screen bg-[#f5f5f5]">
       <div className="mx-auto flex min-h-screen max-w-7xl flex-col items-center px-4 py-10">
-        <div className="mt-8 mb-12 text-center">
+        <div className="mb-12 mt-8 text-center">
           <p className="mb-3 text-[18px] font-medium text-neutral-700">
             言語化サポートツール
           </p>
@@ -25,7 +25,9 @@ export default function LoginPage() {
 
           <div className="my-6 flex items-center gap-3">
             <div className="h-px flex-1 bg-neutral-300" />
-            <span className="text-sm text-neutral-500">または次の方法で続行</span>
+            <span className="text-sm text-neutral-500">
+              または次の方法で続行
+            </span>
             <div className="h-px flex-1 bg-neutral-300" />
           </div>
 
@@ -48,5 +50,5 @@ export default function LoginPage() {
         </section>
       </div>
     </main>
-  );
+  )
 }

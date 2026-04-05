@@ -1,20 +1,59 @@
-"use client";
+'use client'
 
-import { useState } from "react";
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { login, fetchMe } from '../authApi'
 
 export default function LoginForm() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('') // エラー表示用
+  const router = useRouter()
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setError('')
 
-    // まずは画面確認用
-    console.log("login:", { email, password });
-  };
+    try {
+      // 1. ログイン実行 (内部でCSRF取得も行われる)
+      await login(email, password)
+
+      // 2. 疎通確認：自分の情報を取ってみる
+      const userData = await fetchMe()
+      console.log('ログイン成功！組織:', userData.profile.organization.name)
+
+      const role = userData.profile.role
+
+      // 3. ロールに応じて遷移先を切り替える
+      if (role === 'admin') {
+        router.push('/admin/dashboard')
+      } else if (role === 'member') {
+        router.push('/home')
+      } else {
+        // 想定外のロール（設定不備など）の場合
+        console.error('[ERROR] Unexpected user role:', role)
+        // オプションA: エラーメッセージを出して止める
+        setError('アカウントの設定に不備があります。管理者に連絡してください。')
+        // オプションB: 404ページへ飛ばす
+        // router.push("/404");
+      }
+    } catch (err: unknown) {
+      console.error('Login Error:', err)
+      if (err instanceof Error) {
+        setError('メールアドレスまたはパスワードが正しくありません。')
+      } else {
+        setError('予期せぬエラーが発生しました。')
+      }
+    }
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
+      {error && (
+        <div className="rounded bg-red-50 p-3 text-center">
+          <p className="text-sm font-medium text-red-600">{error}</p>
+        </div>
+      )}
       <input
         type="email"
         placeholder="email@domain.com"
@@ -40,5 +79,5 @@ export default function LoginForm() {
         ログイン実行
       </button>
     </form>
-  );
+  )
 }
