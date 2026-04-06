@@ -1,4 +1,5 @@
 //「ダッシュボードを見る」のような汎用ボタン
+import Link from 'next/link'
 
 //label=ボタンに表示する文字
 type Props = {
@@ -8,8 +9,8 @@ type Props = {
 
 export default function ActionButton({ label, href }: Props) {
   return (
-    <a href={href} className="block rounded-lg bg-green-200 p-6 text-center">
+    <Link href={href} className="block rounded-lg bg-green-200 p-6 text-center">
       <p className="text-lg font-bold">{label}</p>
-    </a>
+    </Link>
   )
 }
