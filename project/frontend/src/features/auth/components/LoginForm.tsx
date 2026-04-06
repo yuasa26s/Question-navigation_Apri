@@ -20,9 +20,11 @@ export default function LoginForm() {
 
       // 2. 疎通確認：自分の情報を取ってみる
       const userData = await fetchMe()
-      console.log('ログイン成功！組織:', userData.profile.organization.name)
+      // --- ガード: 組織が存在するかチェック ---
+      const orgName = userData?.profile?.organization?.name || '所属組織なし'
+      console.log('ログイン成功！組織:', orgName)
 
-      const role = userData.profile.role
+      const role = userData?.profile?.role
 
       // 3. ロールに応じて遷移先を切り替える
       if (role === 'admin') {
