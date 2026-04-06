@@ -3,6 +3,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.users.models import UserProfile
 from .models import Question
 from .serializers import (
     QuestionCreateSerializer,
@@ -46,7 +47,7 @@ def list_and_create_questions(request):
         profile = request.user.profile
         is_admin = profile.role == "admin"
         organization = profile.organization
-    except Exception:
+    except UserProfile.DoesNotExist:
         return Response(
             {"detail": "プロフィール情報が取得できませんでした。"},
             status=status.HTTP_400_BAD_REQUEST,
@@ -274,7 +275,7 @@ def refine_question(request, pk):
         question.save(update_fields=["generated_question", "status", "updated_at"])
 
     except Exception as e:
-        question.status = "failed"  # generate_question と統一
+        question.status = "failed"
         question.error_message = str(e)
         question.save(update_fields=["status", "error_message", "updated_at"])
 
