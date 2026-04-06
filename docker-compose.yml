@@ -50,8 +50,6 @@ services:
     build:
       context: ./project/frontend
       dockerfile: Dockerfile
-      args:
-        - NODE_OPTIONS=--max-old-space-size=3072
     container_name: project-frontend
     command: npm run dev
     env_file:

@@ -7,7 +7,7 @@ import { login, fetchMe } from '../authApi'
 export default function LoginForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('') // エラー表示用
+  const [error, setError] = useState('') 
   const router = useRouter()
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -34,10 +34,7 @@ export default function LoginForm() {
       } else {
         // 想定外のロール（設定不備など）の場合
         console.error('[ERROR] Unexpected user role:', role)
-        // オプションA: エラーメッセージを出して止める
-        setError('アカウントの設定に不備があります。管理者に連絡してください。')
-        // オプションB: 404ページへ飛ばす
-        // router.push("/404");
+        setError('ログインに成功しましたが、アクセス権限が設定されていません。管理者にロール設定を依頼してください。')
       }
     } catch (err: unknown) {
       console.error('Login Error:', err)
