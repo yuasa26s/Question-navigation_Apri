@@ -37,9 +37,12 @@ services:
       - .env
     environment:
       - PYTHONPATH=/app
+      - TRANSFORMERS_CACHE=/app/.model_cache
+      - HUGGINGFACE_HUB_CACHE=/app/.model_cache
     volumes:
       - ./project/backend:/app
       - ./project/tests:/app/tests
+      - model_cache:/app/.model_cache
     ports:
       - '8000:8000'
     depends_on:
@@ -66,3 +69,4 @@ services:
 
 volumes:
   postgres_data:
+  model_cache:
