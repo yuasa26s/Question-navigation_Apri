@@ -1,7 +1,9 @@
+from django.db import transaction
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+
 from apps.users.models import UserProfile
 from .models import Question
 from .serializers import (
@@ -16,20 +18,16 @@ from .serializers import (
 def get_question_or_404(pk, user):
     """
     質問を取得する共通関数
-    - admin は全ユーザーの質問を取得可能
-    - member は自分の質問のみ取得可能
-    - 存在しない・権限がない場合は None を返す（404扱い）
+    - admin・member どちらも自組織内に限定
+    - 存在しない・組織外の場合は None を返す（404扱い）
     """
     try:
         profile = user.profile
-        is_admin = profile.role == "admin"
+        organization = profile.organization
     except UserProfile.DoesNotExist:
-        is_admin = False
+        return None
 
-    if is_admin:
-        return Question.objects.filter(id=pk).first()
-    else:
-        return Question.objects.filter(id=pk, user=user).first()
+    return Question.objects.filter(id=pk, organization=organization).first()
 
 
 # ----------------------------------------------------------------
@@ -39,12 +37,11 @@ def get_question_or_404(pk, user):
 @permission_classes([IsAuthenticated])
 def list_and_create_questions(request):
     """
-    GET  /api/questions/ → 質問一覧取得
+    GET  /api/questions/ → 質問一覧取得（自組織内のみ）
     POST /api/questions/ → 質問新規作成
     """
     try:
         profile = request.user.profile
-        is_admin = profile.role == "admin"
         organization = profile.organization
     except UserProfile.DoesNotExist:
         return Response(
@@ -53,10 +50,7 @@ def list_and_create_questions(request):
         )
 
     if request.method == "GET":
-        if is_admin:
-            questions = Question.objects.filter(organization=organization)
-        else:
-            questions = Question.objects.filter(user=request.user)
+        questions = Question.objects.filter(organization=organization)
         return Response(
             QuestionSerializer(questions, many=True).data,
             status=status.HTTP_200_OK,
@@ -154,6 +148,7 @@ def generate_question(request, pk):
     - status が draft または failed の場合のみ実行可能
     - 実行中は status を processing に変更
     - 完了後は status を completed に変更
+    - AI生成結果の保存とドキュメント紐付けを transaction.atomic で一蓮托生にする
     """
     question = get_question_or_404(pk, request.user)
     if not question:
@@ -196,23 +191,24 @@ def generate_question(request, pk):
             reference_docs=reference_docs,
         )
 
-        # 結果を保存
-        question.generated_reference = result.get("reference", "")
-        question.generated_question = result.get("question", "")
-        question.status = "completed"
-        question.error_message = None
-        question.save(update_fields=[
-            "generated_reference",
-            "generated_question",
-            "status",
-            "error_message",
-            "updated_at",
-        ])
+        # AI生成結果の保存とドキュメント紐付けを一蓮托生にする
+        with transaction.atomic():
+            question.generated_reference = result.get("reference", "")
+            question.generated_question = result.get("question", "")
+            question.status = "completed"
+            question.error_message = None
+            question.save(update_fields=[
+                "generated_reference",
+                "generated_question",
+                "status",
+                "error_message",
+                "updated_at",
+            ])
 
-        # knowledge_documents を紐づけ
-        doc_ids = result.get("document_ids", [])
-        if doc_ids:
-            question.knowledge_documents.set(doc_ids)
+            # knowledge_documents を紐づけ
+            doc_ids = result.get("document_ids", [])
+            if doc_ids:
+                question.knowledge_documents.set(doc_ids)
 
     except Exception as e:
         question.status = "failed"
@@ -269,9 +265,10 @@ def refine_question(request, pk):
             tone=tone,
         )
 
-        question.generated_question = result.get("question", question.generated_question)
-        question.status = "completed"
-        question.save(update_fields=["generated_question", "status", "updated_at"])
+        with transaction.atomic():
+            question.generated_question = result.get("question", question.generated_question)
+            question.status = "completed"
+            question.save(update_fields=["generated_question", "status", "updated_at"])
 
     except Exception as e:
         question.status = "failed"
