@@ -39,3 +39,6 @@ numpy
 
 # 認証
 djangorestframework-simplejwt
+
+celery==5.3.6
+redis==5.0.1
