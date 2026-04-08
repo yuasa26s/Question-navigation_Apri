@@ -6,6 +6,7 @@ from rest_framework.response import Response
 
 from apps.users.models import UserProfile
 from .models import Question
+from .utils import get_question_or_404  # 共通関数をインポート
 from .serializers import (
     QuestionCreateSerializer,
     QuestionRefineSerializer,
@@ -14,22 +15,6 @@ from .serializers import (
     QuestionUpdateSerializer,
 )
 
-
-def get_question_or_404(pk, user):
-    """
-    質問を取得する共通関数
-    - admin・member どちらも自組織内に限定
-    - 存在しない・組織外の場合は None を返す（404扱い）
-    """
-    try:
-        profile = user.profile
-        organization = profile.organization
-    except UserProfile.DoesNotExist:
-        return None
-
-    return Question.objects.filter(id=pk, organization=organization).first()
-
-
 # ----------------------------------------------------------------
 # GET /questions  /  POST /questions
 # ----------------------------------------------------------------
@@ -37,12 +22,13 @@ def get_question_or_404(pk, user):
 @permission_classes([IsAuthenticated])
 def list_and_create_questions(request):
     """
-    GET  /api/questions/ → 質問一覧取得（自組織内のみ）
+    GET  /api/questions/ → 質問一覧取得
     POST /api/questions/ → 質問新規作成
     """
     try:
         profile = request.user.profile
         organization = profile.organization
+        role = profile.role
     except UserProfile.DoesNotExist:
         return Response(
             {"detail": "プロフィール情報が取得できませんでした。"},
@@ -50,7 +36,12 @@ def list_and_create_questions(request):
         )
 
     if request.method == "GET":
-        questions = Question.objects.filter(organization=organization)
+        # 仕様⑤：Adminは全件、Memberは本人分のみ
+        if role == 'admin':
+            questions = Question.objects.filter(organization=organization)
+        else:
+            questions = Question.objects.filter(user=request.user)
+            
         return Response(
             QuestionSerializer(questions, many=True).data,
             status=status.HTTP_200_OK,
@@ -60,6 +51,7 @@ def list_and_create_questions(request):
         serializer = QuestionCreateSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        
         question = serializer.save(
             user=request.user,
             organization=organization,
@@ -81,12 +73,8 @@ def manage_question(request, pk):
     GET    /api/questions/{id}/ → 詳細取得
     DELETE /api/questions/{id}/ → 削除
     """
+    # 共通関数により権限外アクセスは自動で404
     question = get_question_or_404(pk, request.user)
-    if not question:
-        return Response(
-            {"detail": "質問が見つかりません。"},
-            status=status.HTTP_404_NOT_FOUND,
-        )
 
     if request.method == "GET":
         return Response(
@@ -96,7 +84,7 @@ def manage_question(request, pk):
 
     elif request.method == "DELETE":
         question.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response(status=status.HTTP_24_NO_CONTENT)
 
 
 # ----------------------------------------------------------------
@@ -107,15 +95,8 @@ def manage_question(request, pk):
 def update_question(request, pk):
     """
     質問を更新する
-    - status が draft または failed の場合のみ更新可能
-    - processing / completed の場合は 400 を返す
     """
     question = get_question_or_404(pk, request.user)
-    if not question:
-        return Response(
-            {"detail": "質問が見つかりません。"},
-            status=status.HTTP_404_NOT_FOUND,
-        )
 
     if question.status == "processing":
         return Response(
@@ -145,17 +126,8 @@ def update_question(request, pk):
 def generate_question(request, pk):
     """
     RAG を使って質問を生成する
-    - status が draft または failed の場合のみ実行可能
-    - 実行中は status を processing に変更
-    - 完了後は status を completed に変更
-    - AI生成結果の保存とドキュメント紐付けを transaction.atomic で一蓮托生にする
     """
     question = get_question_or_404(pk, request.user)
-    if not question:
-        return Response(
-            {"detail": "質問が見つかりません。"},
-            status=status.HTTP_404_NOT_FOUND,
-        )
 
     if question.status in ["processing", "completed"]:
         return Response(
@@ -163,25 +135,21 @@ def generate_question(request, pk):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-    # processing に変更
     question.status = "processing"
     question.save(update_fields=["status"])
 
     try:
-        # 循環インポート回避のため関数内インポート
         from apps.rag.logic.rag_service import (
             generate_question_text,
             search_relevant_documents,
         )
 
-        # RAG検索
         reference_docs = search_relevant_documents(
             context=question.context,
             problem_type=question.problem_type,
             organization=question.organization,
         )
 
-        # 質問生成
         result = generate_question_text(
             user_input={
                 "context": question.context,
@@ -191,7 +159,6 @@ def generate_question(request, pk):
             reference_docs=reference_docs,
         )
 
-        # AI生成結果の保存とドキュメント紐付けを一蓮托生にする
         with transaction.atomic():
             question.generated_reference = result.get("reference", "")
             question.generated_question = result.get("question", "")
@@ -205,7 +172,6 @@ def generate_question(request, pk):
                 "updated_at",
             ])
 
-            # knowledge_documents を紐づけ
             doc_ids = result.get("document_ids", [])
             if doc_ids:
                 question.knowledge_documents.set(doc_ids)
@@ -230,15 +196,9 @@ def generate_question(request, pk):
 @permission_classes([IsAuthenticated])
 def refine_question(request, pk):
     """
-    文体を調整して generated_question を上書きする
-    - status が completed の場合のみ実行可能
+    文体を調整する
     """
     question = get_question_or_404(pk, request.user)
-    if not question:
-        return Response(
-            {"detail": "質問が見つかりません。"},
-            status=status.HTTP_404_NOT_FOUND,
-        )
 
     if question.status != "completed":
         return Response(
@@ -251,13 +211,10 @@ def refine_question(request, pk):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     tone = serializer.validated_data["tone"]
-
-    # processing に変更
     question.status = "processing"
     question.save(update_fields=["status"])
 
     try:
-        # 循環インポート回避のため関数内インポート
         from apps.rag.logic.rag_service import refine_question_text
 
         result = refine_question_text(
@@ -293,11 +250,6 @@ def resolve_question(request, pk):
     解決フラグを更新する
     """
     question = get_question_or_404(pk, request.user)
-    if not question:
-        return Response(
-            {"detail": "質問が見つかりません。"},
-            status=status.HTTP_404_NOT_FOUND,
-        )
 
     serializer = QuestionResolveSerializer(question, data=request.data, partial=False)
     if not serializer.is_valid():
