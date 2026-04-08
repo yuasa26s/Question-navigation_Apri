@@ -5,11 +5,15 @@ import Link from 'next/link'
 type Props = {
   label: string
   href: string
+  className?: string
 }
 
-export default function ActionButton({ label, href }: Props) {
+export default function ActionButton({ label, href, className }: Props) {
   return (
-    <Link href={href} className="block rounded-lg bg-green-200 p-6 text-center">
+    <Link
+      href={href}
+      className={`${className} inline-block rounded-lg text-center`}
+    >
       <p className="text-lg font-bold">{label}</p>
     </Link>
   )
