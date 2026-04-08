@@ -45,8 +45,9 @@ export default function LoginForm() {
       // 2. 疎通確認：自分の情報を取ってみる
       const userData = await fetchMe()
       // --- ガード: 組織が存在するかチェック ---
-      const orgName = userData?.profile?.organization?.name || '所属組織なし'
-      if (!orgName) {
+      const organization = userData?.profile?.organization
+
+      if (!organization) {
         setError(
           '所属組織が登録されていません。管理者に情報の確認を依頼してください。',
         )
