@@ -1,0 +1,32 @@
+# Git
+.git
+.gitignore
+
+# Python / Backend
+**/__pycache__/
+**/*.py[cod]
+**/*.$py.class
+.venv/
+venv/
+ENV/
+.env
+
+# Node / Frontend
+**/node_modules/
+**/out/
+**/.next/
+**/.cache/
+
+# Docker / OS
+.dockerignore
+docker-compose.yml
+docker-compose.override.yml
+**/.DS_Store
+Thumbs.db
+
+# Test / Coverage
+htmlcov/
+.tox/
+.nox/
+.coverage
+.pytest_cache/

@@ -1,9 +1,11 @@
 import logging
+
 from celery import shared_task
 from django.db import transaction
 from openai import OpenAIError
 
 from apps.questions.models import Question
+
 from .logic.refiner_service import RefinerService
 
 logger = logging.getLogger(__name__)

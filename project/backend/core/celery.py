@@ -1,4 +1,5 @@
 import os
+
 from celery import Celery
 
 # Djangoのデフォルト設定モジュールを指定
