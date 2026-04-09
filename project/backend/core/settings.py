@@ -116,9 +116,6 @@ CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:3000",
 ]
 
-# 開発初期のみ
-CORS_ALLOW_ALL_ORIGINS = True
-
 SWAGGER_USE_COMPAT_RENDERERS = False
 
 # BigAutoField (bigint)
@@ -184,3 +181,5 @@ CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "redis://redis:6379/0")
 CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND", "redis://redis:6379/0")
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
+# Cookieのやり取りを許可
+CORS_ALLOW_CREDENTIALS = True

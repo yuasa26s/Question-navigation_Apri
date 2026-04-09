@@ -3,14 +3,20 @@ import Link from 'next/link'
 
 //label=ボタンに表示する文字
 type Props = {
-  label: string
-  href: string
+  label: string //ボタンに表示する文字
+  href: string //クリックしたら飛ぶURL
+  className?: string //ボタンの見た目
 }
 
-export default function ActionButton({ label, href }: Props) {
+export default function ActionButton({ label, href, className }: Props) {
   return (
-    <Link href={href} className="block rounded-lg bg-green-200 p-6 text-center">
+    <Link
+      href={href}
+      className={`${className} inline-block rounded-lg text-center`}
+    >
       <p className="text-lg font-bold">{label}</p>
     </Link>
   )
 }
+
+//${className}=固定のclassに、外から渡されたclassを追加できるという仕組み
