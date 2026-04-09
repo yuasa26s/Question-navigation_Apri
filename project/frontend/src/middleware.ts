@@ -10,6 +10,7 @@ export function middleware(request: NextRequest) {
   const isPublic = publicPaths.some((path) => pathname.startsWith(path))
 
   // 2. パブリックでない（＝保護すべき）ページへのアクセス時
+  // NOTE: 現状は Cookie の存在確認のみ。有効期限検証は Issue #30 で対応予定。
   if (!isPublic) {
     const accessToken = request.cookies.get('access_token')
 
