@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 @shared_task(
     bind=True,
     max_retries=3,  # 最大3回リトライ
-    autoretry_for=(OpenAIError, Exception),  # APIエラーや予期せぬ例外でリトライ
+    autoretry_for=(OpenAIError,),  # APIエラーや予期せぬ例外でリトライ
     retry_backoff=True,  # 指数関数的バックオフ (1s, 2s, 4s...)
     retry_backoff_max=60,  # 最大待ち時間 60秒
     retry_jitter=True,  # リトライ時間の分散

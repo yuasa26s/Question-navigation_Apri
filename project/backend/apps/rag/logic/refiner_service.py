@@ -22,26 +22,17 @@ class RefinerService:
             tone_instruction=tone_instruction,
         )
 
-        try:
-            response = self.openai_client.chat.completions.create(
-                model="gpt-4o-mini",
-                messages=[{"role": "user", "content": prompt}],
-                response_format={"type": "json_object"},
-            )
+        response = self.openai_client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": prompt}],
+            response_format={"type": "json_object"},
+        )
 
-            res_json = json.loads(response.choices[0].message.content)
+        res_json = json.loads(response.choices[0].message.content)
 
-            return {
-                "generated_reference": res_json.get(
-                    "reference", prev_ref_text
-                ),  # 万が一空なら前回値を維持
-                "generated_question": res_json.get("question", ""),
-            }
-
-        except Exception as e:
-            # ロジック内部でのエラーハンドリング
-            return {
-                "error": str(e),
-                "generated_reference": prev_ref_text,
-                "generated_question": "エラーが発生したため、文体調整に失敗しました。",
-            }
+        return {
+            "generated_reference": res_json.get(
+                "reference", prev_ref_text
+            ),  # 万が一空なら前回値を維持
+            "generated_question": res_json.get("question", ""),
+        }

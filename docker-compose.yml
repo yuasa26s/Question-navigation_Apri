@@ -69,23 +69,23 @@ services:
       - backend
 
   worker:
-      build:
-        context: ./project/backend
-        dockerfile: Dockerfile
-      container_name: project-worker
-      entrypoint: ""
-      command: >
-          sh -c "sleep 15;
-          celery -A core worker -l info"
-      env_file:
-        - .env
-      volumes:
-        - ./project/backend:/app
-        - model_cache:/app/.model_cache
-      depends_on:
-        - db
-        - redis
-        - backend
+    build:
+      context: ./project/backend
+      dockerfile: Dockerfile
+    container_name: project-worker
+    entrypoint: ""
+    command: >
+        sh -c "sleep 15;
+        celery -A core worker -l info"
+    env_file:
+      - .env
+    volumes:
+      - ./project/backend:/app
+      - model_cache:/app/.model_cache
+    depends_on:
+      - db
+      - redis
+      - backend
 
 volumes:
   postgres_data:
