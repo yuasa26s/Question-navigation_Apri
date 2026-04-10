@@ -4,6 +4,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+
 from apps.users.models import UserProfile
 from .models import Question
 from .utils import get_question_or_404  # 共通関数をインポート
@@ -87,8 +88,7 @@ def manage_question(request, pk):
         question.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
-# レビュワーの指摘に基づき、PATCHメソッドのハンドリングをここに集約
-    elif request.method == "PATCH":
+    elif request.method == "PATCH":  # PATCHメソッドのハンドリングをここに集約
         return update_question(request, pk)
     
 # ----------------------------------------------------------------
