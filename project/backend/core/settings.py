@@ -89,6 +89,8 @@ DATABASES = {
     }
 }
 
+
+
 # Cache (Redis)
 CACHES = {
     "default": {
@@ -133,7 +135,6 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 STRIPE_SUCCESS_URL = os.getenv("STRIPE_SUCCESS_URL", "http://localhost:3000/payments/success")
 STRIPE_CANCEL_URL = os.getenv("STRIPE_CANCEL_URL", "http://localhost:3000/payments/cancel")
 
-
 # Django Rest Frameworkの設定
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ("apps.users.authentication.CustomJWTAuthentication",),
@@ -143,10 +144,6 @@ REST_FRAMEWORK = {
 }
 
 # Simple JWTの詳細設定
-# 本プロジェクトはSlack/AI連携を重視し、以下のステートレスな設定を共通基盤とします
-
-# .envから値を読み込む。なければ第2引数の「デフォルト値」を使う
-# os.getenv("変数名", デフォルト値)
 access_token_hours = int(os.getenv("ACCESS_TOKEN_LIFETIME_HOURS", 10))
 refresh_token_hours = int(os.getenv("REFRESH_TOKEN_LIFETIME_HOURS", 48))
 cookie_secure = os.getenv("AUTH_COOKIE_SECURE", "False") == "True"
@@ -154,11 +151,10 @@ cookie_secure = os.getenv("AUTH_COOKIE_SECURE", "False") == "True"
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(hours=access_token_hours),
     "REFRESH_TOKEN_LIFETIME": timedelta(hours=refresh_token_hours),
-    "ROTATE_REFRESH_TOKENS": True,
+   "ROTATE_REFRESH_TOKENS": True,
     "AUTH_HEADER_TYPES": ("Bearer",),
     "USER_ID_FIELD": "id",
     "USER_ID_CLAIM": "user_id",
-    # Cookie設定
     "AUTH_COOKIE": "access_token",
     "AUTH_COOKIE_HTTPONLY": True,
     "AUTH_COOKIE_SECURE": cookie_secure,
@@ -175,6 +171,5 @@ CSRF_TRUSTED_ORIGINS = [
 STRIPE_PRICE_ID_TRIAL = os.getenv("STRIPE_PRICE_ID_TRIAL")
 STRIPE_PRICE_ID_BASIC = os.getenv("STRIPE_PRICE_ID_BASIC")
 STRIPE_PRICE_ID_PREMIUM = os.getenv("STRIPE_PRICE_ID_PREMIUM")
-
 # Cookieのやり取りを許可
 CORS_ALLOW_CREDENTIALS = True
