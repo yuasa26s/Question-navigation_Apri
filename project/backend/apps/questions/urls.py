@@ -1,5 +1,4 @@
 from django.urls import path
-
 from .views import (
     generate_question,
     list_and_create_questions,
@@ -17,5 +16,4 @@ urlpatterns = [
     path("<uuid:pk>/generate/", generate_question, name="question-generate"),
     path("<uuid:pk>/refine/", refine_question, name="question-refine"),
     path("<uuid:pk>/resolve/", resolve_question, name="question-resolve"),
-    path("<uuid:pk>/", views.manage_question, name="manage_question"),
 ]
