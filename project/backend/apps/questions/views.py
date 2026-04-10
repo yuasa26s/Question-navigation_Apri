@@ -4,10 +4,9 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-
 from apps.users.models import UserProfile
+
 from .models import Question
-from .utils import get_question_or_404  # 共通関数をインポート
 from .serializers import (
     QuestionCreateSerializer,
     QuestionRefineSerializer,
@@ -15,6 +14,8 @@ from .serializers import (
     QuestionSerializer,
     QuestionUpdateSerializer,
 )
+from .utils import get_question_or_404  # 共通関数をインポート
+
 
 # ----------------------------------------------------------------
 # GET /questions  /  POST /questions
@@ -38,11 +39,11 @@ def list_and_create_questions(request):
 
     if request.method == "GET":
         # 仕様⑤：Adminは全件、Memberは本人分のみ
-        if role == 'admin':
+        if role == "admin":
             questions = Question.objects.filter(organization=organization)
         else:
             questions = Question.objects.filter(user=request.user)
-            
+
         return Response(
             QuestionSerializer(questions, many=True).data,
             status=status.HTTP_200_OK,
@@ -52,7 +53,7 @@ def list_and_create_questions(request):
         serializer = QuestionCreateSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-        
+
         question = serializer.save(
             user=request.user,
             organization=organization,
@@ -65,9 +66,9 @@ def list_and_create_questions(request):
 
 
 # ----------------------------------------------------------------
-# GET /questions/{id}  /  DELETE /questions/{id} 
+# GET /questions/{id}  /  DELETE /questions/{id}
 # ----------------------------------------------------------------
-@api_view(["GET", "DELETE","PATCH"]) #PATCH追加
+@api_view(["GET", "DELETE", "PATCH"])  # PATCH追加
 @permission_classes([IsAuthenticated])
 def manage_question(request, pk):
     """
@@ -90,7 +91,8 @@ def manage_question(request, pk):
 
     elif request.method == "PATCH":  # PATCHメソッドのハンドリングをここに集約
         return update_question(request, pk)
-    
+
+
 # ----------------------------------------------------------------
 # PATCH 処理の実装ロジック (manage_questionから呼び出される)
 # ----------------------------------------------------------------
@@ -112,7 +114,10 @@ def update_question(request, pk):
 
     if question.status == "completed":
         return Response(
-            {"detail": "生成済みの質問は編集できません。編集する場合は draft に戻してください。", "code": "invalid_status"},
+            {
+                "detail": "生成済みの質問は編集できません。編集する場合は draft に戻してください。",
+                "code": "invalid_status",
+            },
             status=status.HTTP_400_BAD_REQUEST,
         )
 
@@ -145,24 +150,19 @@ def generate_question(request, pk):
     question.save(update_fields=["status"])
 
     try:
-        from apps.rag.logic.rag_service import (
-            generate_question_text,
-            search_relevant_documents,
+        from apps.rag.logic.rag_service import RagService
+
+        service = RagService()
+
+        reference_docs = service.search_relevant_documents(
+            query_text=question.context, organization_id=question.organization.id
         )
 
-        reference_docs = search_relevant_documents(
-            context=question.context,
+        result = service.generate_question_text(
             problem_type=question.problem_type,
-            organization=question.organization,
-        )
-
-        result = generate_question_text(
-            user_input={
-                "context": question.context,
-                "tried": question.tried,
-                "problem_type": question.problem_type,
-            },
-            reference_docs=reference_docs,
+            tried=question.tried,
+            context=question.context,
+            reference_documents=reference_docs,
         )
 
         with transaction.atomic():
@@ -170,13 +170,15 @@ def generate_question(request, pk):
             question.generated_question = result.get("question", "")
             question.status = "completed"
             question.error_message = None
-            question.save(update_fields=[
-                "generated_reference",
-                "generated_question",
-                "status",
-                "error_message",
-                "updated_at",
-            ])
+            question.save(
+                update_fields=[
+                    "generated_reference",
+                    "generated_question",
+                    "status",
+                    "error_message",
+                    "updated_at",
+                ]
+            )
 
             doc_ids = result.get("document_ids", [])
             if doc_ids:

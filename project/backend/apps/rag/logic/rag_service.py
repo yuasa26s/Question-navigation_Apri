@@ -81,12 +81,13 @@ class RagService:
             res_json = json.loads(response.choices[0].message.content)
 
             return {
-                "generated_reference": res_json.get("reference", ""),
-                "generated_question": res_json.get("question", ""),
+                "reference": res_json.get("reference", ""),
+                "question": res_json.get("question", ""),
+                "document_ids": [doc.id for doc in reference_documents],
             }
 
         except Exception as e:
             return {
-                "generated_reference": f"生成エラーが発生しました: {str(e)}",
-                "generated_question": "エラーのため生成できませんでした。時間をおいて再度お試しください。",
+                "reference": f"生成エラーが発生しました: {str(e)}",
+                "question": "エラーのため生成できませんでした。時間をおいて再度お試しください。",
             }
