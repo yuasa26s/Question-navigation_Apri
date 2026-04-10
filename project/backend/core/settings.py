@@ -118,9 +118,6 @@ CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:3000",
 ]
 
-# 開発初期のみ
-CORS_ALLOW_ALL_ORIGINS = True
-
 SWAGGER_USE_COMPAT_RENDERERS = False
 
 # BigAutoField (bigint)
@@ -174,3 +171,9 @@ CSRF_TRUSTED_ORIGINS = [
 STRIPE_PRICE_ID_TRIAL = os.getenv("STRIPE_PRICE_ID_TRIAL")
 STRIPE_PRICE_ID_BASIC = os.getenv("STRIPE_PRICE_ID_BASIC")
 STRIPE_PRICE_ID_PREMIUM = os.getenv("STRIPE_PRICE_ID_PREMIUM")
+<<<<<<< HEAD
+=======
+
+# Cookieのやり取りを許可
+CORS_ALLOW_CREDENTIALS = True
+>>>>>>> origin/develop
