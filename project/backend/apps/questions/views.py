@@ -64,14 +64,15 @@ def list_and_create_questions(request):
 
 
 # ----------------------------------------------------------------
-# GET /questions/{id}  /  DELETE /questions/{id}
+# GET /questions/{id}  /  DELETE /questions/{id} 
 # ----------------------------------------------------------------
-@api_view(["GET", "DELETE"])
+@api_view(["GET", "DELETE","PATCH"]) #PATCH追加
 @permission_classes([IsAuthenticated])
 def manage_question(request, pk):
     """
     GET    /api/questions/{id}/ → 詳細取得
     DELETE /api/questions/{id}/ → 削除
+    PATCH  /api/questions/{id}/ → 更新 (統合)
     """
     # 共通関数により権限外アクセスは自動で404
     question = get_question_or_404(pk, request.user)
@@ -84,18 +85,23 @@ def manage_question(request, pk):
 
     elif request.method == "DELETE":
         question.delete()
-        return Response(status=status.HTTP_24_NO_CONTENT)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
-
+# レビュワーの指摘に基づき、PATCHメソッドのハンドリングをここに集約
+    elif request.method == "PATCH":
+        return update_question(request, pk)
+    
 # ----------------------------------------------------------------
-# PATCH /questions/{id}
+# PATCH 処理の実装ロジック (manage_questionから呼び出される)
 # ----------------------------------------------------------------
-@api_view(["PATCH"])
-@permission_classes([IsAuthenticated])
+# 個別の @api_view デコレータは削除（統合したため）
 def update_question(request, pk):
     """
-    質問を更新する
+    質問を更新する実ロジック
     """
+    # question は manage_question 側で取得済みですが、
+    # 関数の独立性を保つため、または既存ロジック維持のため再度取得、
+    # あるいは引数で渡す形になりますが、ここでは既存ロジックを尊重します。
     question = get_question_or_404(pk, request.user)
 
     if question.status == "processing":
