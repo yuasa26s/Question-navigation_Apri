@@ -3,9 +3,11 @@
 import { useRouter } from 'next/navigation'
 import Header from '@/features/question/components/flow/Header'
 import SelectionCard from '@/features/question/components/flow/SelectionCard'
+import { useQuestionStore } from '@/features/question/store/useQuestionStore'
 
 export default function QuestionType() {
   const router = useRouter()
+  const { setProblemType } = useQuestionStore()
 
   const options = [
     { label: '用語', value: 'terminology' },
@@ -21,7 +23,7 @@ export default function QuestionType() {
   ]
 
   const handleSelect = (value: string) => {
-    console.log('Selected Category:', value)
+    setProblemType(value)
     router.push('/questions/interview')
   }
 

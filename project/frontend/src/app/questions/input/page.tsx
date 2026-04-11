@@ -1,15 +1,19 @@
 'use client'
 
-import ActionButton from '@/features/question/components/flow/ActionButton'
 import Header from '@/features/question/components/flow/Header'
+import { useQuestionStore } from '@/features/question/store/useQuestionStore'
+import { useQuestionActions } from '@/features/question/useQuestionActions'
 
 export default function InputPage() {
+  const { context, setContext } = useQuestionStore()
+  const { saveAndGenerate, isSubmitting } = useQuestionActions()
+
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <Header title="Step 3：✍️ 状況を自由に書いてください" />
-      <div className="flex flex-col items-center p-8">
+      <div className="flex flex-col items-center">
         {/* 説明テキスト */}
-        <div className="mb-8 mt-8 text-center">
+        <div className="mb-8 mt-10 text-center">
           <p className="text-lg font-bold">
             ここまでの整理をもとに、あなたの言葉で書ける範囲で大丈夫です。
           </p>
@@ -41,16 +45,25 @@ export default function InputPage() {
             <textarea
               className="h-48 w-full p-4 text-sm"
               placeholder="例）ステップ3でエラーが出てしまった。マニュアルを読んだが原因がわからない。"
+              value={context}
+              onChange={(e) => setContext(e.target.value)}
             />
           </div>
 
           {/* 次へ進むボタン */}
           <div className="mt-4 flex justify-end">
-            <ActionButton
-              label="次へ進む"
-              href="/questions/1"
-              className="bg-yellow-200 px-10 py-3"
-            />
+            <button
+              onClick={saveAndGenerate}
+              type="button"
+              disabled={context.length === 0}
+              className={`rounded-md px-10 py-3 font-bold transition-all ${
+                context.length === 0 || isSubmitting
+                  ? 'cursor-not-allowed bg-gray-300 opacity-50'
+                  : 'bg-yellow-200 hover:opacity-80 active:scale-95'
+              }`}
+            >
+              {isSubmitting ? '生成を開始しています...' : '次へ進む'}
+            </button>
           </div>
         </div>
       </div>

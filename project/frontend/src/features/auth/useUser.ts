@@ -1,16 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-
-/**
- * 接続先URLの解決 (Docker/ブラウザ切り替え)
- */
-const getBaseUrl = () => {
-  const isServer = typeof window === 'undefined'
-  return isServer
-    ? process.env.INTERNAL_API_URL || 'http://backend:8000'
-    : process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
-}
+import { getBaseUrl } from '@/lib/utils/api'
 
 export const useUser = () => {
   const [userEmail, setUserEmail] = useState<string>('')

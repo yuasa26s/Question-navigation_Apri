@@ -16,13 +16,7 @@ export default function Home() {
         {/* flex:中の要素を横並び */}
         <MenuCard
           title="困っていることを整理する"
-          description={
-            <>
-              今の状況を言語化して、
-              <br />
-              質問や検索につなげます
-            </>
-          }
+          description={'今の状況を言語化して、\n質問や検索につなげます'}
           href="/questions/type"
         />
         <SearchPanel />
