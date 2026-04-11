@@ -90,7 +90,6 @@ DATABASES = {
 }
 
 
-
 # Cache (Redis)
 CACHES = {
     "default": {
@@ -151,7 +150,7 @@ cookie_secure = os.getenv("AUTH_COOKIE_SECURE", "False") == "True"
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(hours=access_token_hours),
     "REFRESH_TOKEN_LIFETIME": timedelta(hours=refresh_token_hours),
-   "ROTATE_REFRESH_TOKENS": True,
+    "ROTATE_REFRESH_TOKENS": True,
     "AUTH_HEADER_TYPES": ("Bearer",),
     "USER_ID_FIELD": "id",
     "USER_ID_CLAIM": "user_id",
