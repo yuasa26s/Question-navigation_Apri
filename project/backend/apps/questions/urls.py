@@ -1,5 +1,4 @@
 from django.urls import path
-
 from .views import (
     generate_question,
     list_and_create_questions,
