@@ -20,8 +20,6 @@ pgvector
 stripe
 # Slack公式SDK
 slack-sdk
-<<<<<<< HEAD
-=======
 
 # OpenAI
 openai
@@ -37,4 +35,3 @@ numpy
 
 # 認証
 djangorestframework-simplejwt
->>>>>>> origin/develop
