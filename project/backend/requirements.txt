@@ -30,13 +30,10 @@ sentence-transformers
 # HuggingFaceのモデルを簡単に扱うための統合ライブラリ
 langchain-huggingface
 
-<<<<<<< HEAD
 # ベクトル演算を高速化するための依存ライブラリ（通常自動で入るが明記が安全）
 numpy
 
 # 認証
 djangorestframework-simplejwt
-=======
 # ベクトル演算を高速化するための依存ライブラリ
 numpy
->>>>>>> origin/develop
