@@ -48,10 +48,6 @@ def refine_question_task(self, question_id, tone):
             tone=tone,
         )
 
-        # ロジック内部でエラーが返却された場合のハンドリング
-        if "error" in result:
-            raise Exception(f"Refiner Logic Error: {result['error']}")
-
         # 4. DB更新（generated_question の上書きと、ステータスの完了化）
         with transaction.atomic():
             question.generated_question = result["generated_question"]
