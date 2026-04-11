@@ -4,21 +4,48 @@ import pytest
 from rest_framework import status
 from django.contrib.auth.models import User
 from rest_framework.test import APIClient
+from apps.questions.models import Question
+from apps.organizations.models import Organization
+from apps.users.models import UserProfile
 
 
 @pytest.mark.django_db
-def test_get_question_mock_ci():
-    # 1. テスト用のユーザーを作成
+def test_get_question_ci():
+    # 1. 組織を作成
+    org = Organization.objects.create(
+        name="テスト組織",
+        plan="trial",
+        subscription_status="active",
+        is_active=True,
+    )
+
+    # 2. テスト用ユーザーを作成
     user = User.objects.create_user(username="testuser", password="password")
 
-    # 2. 認証対応のクライアントを作成
+    # 3. プロフィールを作成
+    UserProfile.objects.create(
+        user=user,
+        organization=org,
+        role="member",
+        department="開発部",
+    )
+
+    # 4. 質問を作成
+    question = Question.objects.create(
+        user=user,
+        organization=org,
+        problem_type="error",
+        context="テスト用の質問です。テストのため。",
+        status="draft",
+    )
+
+    # 5. 認証クライアントを作成
     client = APIClient()
     client.force_authenticate(user=user)
 
-    test_uuid = "550e8400-e29b-41d4-a716-446655440000"
-    url = f"/api/questions/{test_uuid}/"
-
+    # 6. GET /api/questions/{id}/ を叩く
+    url = f"/api/questions/{question.id}/"
     response = client.get(url)
 
     assert response.status_code == status.HTTP_200_OK
-    assert response.data["status"] == "completed"
+    assert response.data["status"] == "draft"

@@ -3,9 +3,9 @@ import Link from 'next/link'
 
 //label=ボタンに表示する文字
 type Props = {
-  label: string //ボタンに表示する文字
-  href: string //クリックしたら飛ぶURL
-  className?: string //ボタンの見た目
+  label: string
+  href: string
+  className?: string
 }
 
 export default function ActionButton({ label, href, className }: Props) {
