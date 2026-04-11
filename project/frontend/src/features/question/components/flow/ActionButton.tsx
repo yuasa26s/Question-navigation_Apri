@@ -18,3 +18,5 @@ export default function ActionButton({ label, href, className }: Props) {
     </Link>
   )
 }
+
+//${className}=固定のclassに、外から渡されたclassを追加できるという仕組み
