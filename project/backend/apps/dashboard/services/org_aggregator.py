@@ -6,6 +6,7 @@ Question / UserProfile / Organization モデルから集計する。
 """
 
 from datetime import date
+
 from django.db.models import Count, Q
 from django.db.models.functions import TruncMonth
 
@@ -47,7 +48,7 @@ class OrgAggregator:
             created_at__year=today.year,
             created_at__month=today.month,
         ).count()
-        last_month_date = (today.replace(day=1) - __import__("datetime").timedelta(days=1))
+        last_month_date = today.replace(day=1) - __import__("datetime").timedelta(days=1)
         last_month = qs.filter(
             created_at__year=last_month_date.year,
             created_at__month=last_month_date.month,
@@ -61,10 +62,7 @@ class OrgAggregator:
 
         # 請求情報（OrganizationモデルのStripeフィールドから取得）
         current_period_end = getattr(organization, "current_period_end", None)
-        billing_date = (
-            current_period_end.strftime("%Y-%m-%d")
-            if current_period_end else None
-        )
+        billing_date = current_period_end.strftime("%Y-%m-%d") if current_period_end else None
 
         # 詰まりタイミング（入社日からの週数中央値）
         profiles = UserProfile.objects.filter(
@@ -79,7 +77,7 @@ class OrgAggregator:
 
         return {
             "billing": {
-                "amount": None,           # Stripe連携後に実装
+                "amount": None,  # Stripe連携後に実装
                 "next_billing_date": billing_date,
             },
             "total_questions": {
@@ -123,21 +121,19 @@ class OrgAggregator:
             {
                 "label": PROBLEM_TYPE_LABELS.get(r["problem_type"], r["problem_type"]),
                 "count": r["count"],
-                "trend": "-%",   # 前月比は月次データが揃ったら実装
+                "trend": "-%",  # 前月比は月次データが揃ったら実装
             }
             for r in type_ranking_qs
         ]
 
         # 事前行動分析（tried フィールドの有無で近似）
         total = qs.count() or 1
-        tried_nothing = qs.filter(
-            Q(tried__isnull=True) | Q(tried="")
-        ).count()
+        tried_nothing = qs.filter(Q(tried__isnull=True) | Q(tried="")).count()
         tried_something = total - tried_nothing
 
         pre_question_actions = {
             "tried_nothing": int(tried_nothing / total * 100),
-            "manual_check": int(tried_something * 0.45),   # tried有りの中の内訳（MVP近似値）
+            "manual_check": int(tried_something * 0.45),  # tried有りの中の内訳（MVP近似値）
             "search_self": int(tried_something * 0.30),
             "multiple_trials": int(tried_something * 0.25),
         }
@@ -145,8 +141,16 @@ class OrgAggregator:
         # ステップ別詰まり件数（statusで近似）
         step_block_counts = [
             {"step": "詰まりタイプ選択", "count": qs.exclude(problem_type__isnull=True).count()},
-            {"step": "フリーテキスト", "count": qs.filter(status__in=["draft", "processing", "completed", "failed"]).count()},
-            {"step": "質問生成", "count": qs.filter(status__in=["processing", "completed", "failed"]).count()},
+            {
+                "step": "フリーテキスト",
+                "count": qs.filter(
+                    status__in=["draft", "processing", "completed", "failed"]
+                ).count(),
+            },
+            {
+                "step": "質問生成",
+                "count": qs.filter(status__in=["processing", "completed", "failed"]).count(),
+            },
             {"step": "文体調整", "count": qs.filter(status="completed").count()},
         ]
 
@@ -170,8 +174,11 @@ class OrgAggregator:
 
         question_creation_history = [
             {
-                "month": r["month"].strftime("%-m月") if r["month"].month != 1
-                         else r["month"].strftime("%y年%-m月"),
+                "month": (
+                    r["month"].strftime("%-m月")
+                    if r["month"].month != 1
+                    else r["month"].strftime("%y年%-m月")
+                ),
                 "count": r["count"],
             }
             for r in monthly
@@ -184,9 +191,7 @@ class OrgAggregator:
     # ----------------------------------------------------------------
     @staticmethod
     def _user_insights(organization, qs) -> list:
-        profiles = UserProfile.objects.filter(
-            organization=organization
-        ).select_related("user")
+        profiles = UserProfile.objects.filter(organization=organization).select_related("user")
 
         insights = []
         for profile in profiles:
@@ -212,20 +217,22 @@ class OrgAggregator:
                 "unclassified": "未分類",
             }
 
-            main_block = PROBLEM_TYPE_LABELS.get(
-                top_type["problem_type"], "なし"
-            ) if top_type else "なし"
+            main_block = (
+                PROBLEM_TYPE_LABELS.get(top_type["problem_type"], "なし") if top_type else "なし"
+            )
 
             # 在籍週数
             tenure_label = OrgAggregator._tenure_label(profile)
 
-            insights.append({
-                "name": profile.user.get_full_name() or profile.user.username,
-                "team": profile.department or "未設定",
-                "role": profile.role,
-                "tenure": tenure_label,
-                "main_block_type": main_block,
-            })
+            insights.append(
+                {
+                    "name": profile.user.get_full_name() or profile.user.username,
+                    "team": profile.department or "未設定",
+                    "role": profile.role,
+                    "tenure": tenure_label,
+                    "main_block_type": main_block,
+                }
+            )
 
         return insights
 
