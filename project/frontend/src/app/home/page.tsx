@@ -16,7 +16,13 @@ export default function Home() {
         {/* flex:中の要素を横並び */}
         <MenuCard
           title="困っていることを整理する"
-          description="今の状況を言語化して、質問や検索につなげます"
+          description={
+            <>
+              今の状況を言語化して、
+              <br />
+              質問や検索につなげます
+            </>
+          }
           href="/questions/type"
         />
         <SearchPanel />
@@ -25,6 +31,8 @@ export default function Home() {
         <ActionButton
           label="ダッシュボードを見る"
           href="/questions/dashboard"
+          className="bg-green-200 px-8 py-4 text-black transition-opacity hover:opacity-80"
+          description="過去の自分の質問履歴を確認します"
         />
       </div>
     </div>
