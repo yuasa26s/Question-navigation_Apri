@@ -23,65 +23,90 @@ class StripeService:
         plan: "trial", "basic", "premium" のいずれかが届く
         """
         try:
-            # 文字列を組み立てて settings から値を取得 (例: plan="basic" -> STRIPE_PRICE_ID_BASIC)
             setting_key = f"STRIPE_PRICE_ID_{plan.upper()}"
             price_id = getattr(settings, setting_key, None)
-
             if not price_id:
-                logger.error(f"指定されたプラン '{plan}' の価格IDが見つかりません。")
-                raise ValueError("無効なプランが選択されました。")
+                raise ValueError(f"Plan ID not found for {plan}")
 
             session_params = {
                 "payment_method_types": ["card"],
-                "line_items": [
-                    {
-                        "price": price_id,  # ここでプランに応じたIDが入る
-                        "quantity": user_count,
-                    }
-                ],
+                "line_items": [{"price": price_id, "quantity": user_count}],
                 "mode": "subscription",
                 "success_url": settings.STRIPE_SUCCESS_URL,
                 "cancel_url": settings.STRIPE_CANCEL_URL,
                 "metadata": {"organization_id": str(organization.id)},
             }
-
-            # 初回決済エラー回避
             if organization.stripe_customer_id:
                 session_params["customer"] = organization.stripe_customer_id
 
             session = stripe.checkout.Session.create(**session_params)
             return session.url
-
         except stripe.error.StripeError as e:
             logger.error(f"Stripe Error: {e}")
             raise
 
     @staticmethod
-    def sync_subscription_status(stripe_subscription_obj):
+    def handle_webhook(event_type, data_obj):
         """
-        2. Webhookから届いたサブスク情報をDB(Organization)に同期する
+        Viewからの唯一の窓口。検証結果に基づき、
+        Session完了時とSub更新時の『データの違い』をここで吸収する。
         """
-        # Metadata または CustomerID から組織を特定
-        # (Session完了時はmetadata、更新時はcustomer_idで引くのが一般的)
-        customer_id = stripe_subscription_obj.get("customer")
+        # 1. 初回決済完了 (checkout.session.completed)
+        if event_type == "checkout.session.completed":
+            org_id = data_obj.get("metadata", {}).get("organization_id")
+            customer_id = data_obj.get("customer")
+            sub_id = data_obj.get("subscription")
 
+            if org_id:
+                org = Organization.objects.get(id=org_id)
+                if customer_id:
+                    org.stripe_customer_id = customer_id
+                    org.save()
+
+            # 【検証結果の反映】Sessionオブジェクトはデータが薄いため、Sub IDで再取得して同期
+            if sub_id:
+                subscription = stripe.Subscription.retrieve(sub_id)
+                return StripeService.sync_subscription_status(subscription)
+
+        # 2. サブスク更新・削除
+        if event_type in ["customer.subscription.updated", "customer.subscription.deleted"]:
+            return StripeService.sync_subscription_status(data_obj)
+
+        return None
+
+    @staticmethod
+    def sync_subscription_status(subscription_obj):
+        """
+        Webhookから届いたサブスク情報をDB(Organization)に同期する
+        """
+        customer_id = subscription_obj.get("customer")
         try:
             org = Organization.objects.get(stripe_customer_id=customer_id)
 
-            # Stripeのステータスをそのままモデルにマッピング
-            org.subscription_status = stripe_subscription_obj.get("status")
+            # 【検証結果の反映】Price IDからプラン名を逆引きして同期
+            items = subscription_obj.get("items", {}).get("data", [])
+            if items:
+                price_id = items[0].get("price", {}).get("id")
+                # settingsから逆引き（すでに定義済みの変数を活用）
+                if price_id == settings.STRIPE_PRICE_ID_PREMIUM:
+                    org.plan = "premium"
+                elif price_id == settings.STRIPE_PRICE_ID_BASIC:
+                    org.plan = "basic"
+                elif price_id == settings.STRIPE_PRICE_ID_TRIAL:
+                    org.plan = "trial"
 
-            # UNIXタイムをDjangoのDateTimeField(UTC)に変換
-            period_end_unix = stripe_subscription_obj.get("current_period_end")
+            # ステータス・期限の同期
+            org.subscription_status = subscription_obj.get("status")
+            org.is_active = org.subscription_status in ["active", "trialing"]
+
+            period_end_unix = subscription_obj.get("current_period_end")
             if period_end_unix:
-                # tz引数を追加してシステム依存を排除
                 org.current_period_end = datetime.fromtimestamp(period_end_unix, tz=dt_tz.utc)
 
-            # 有効判定 (active または trialing なら利用可能とする)
-            org.is_active = org.subscription_status in ["active", "trialing"]
             org.save()
-
-            logger.info(f"Organization {org.name} status synced: {org.subscription_status}")
+            logger.info(
+                f"Sync complete for {org.name}: Plan={org.plan}, Status={org.subscription_status}"
+            )
             return org
 
         except Organization.DoesNotExist:

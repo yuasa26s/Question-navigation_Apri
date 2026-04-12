@@ -1,4 +1,5 @@
 from django.urls import path
+
 from .views import (
     generate_question,
     list_and_create_questions,
@@ -7,7 +8,6 @@ from .views import (
     resolve_question,
     update_question,
 )
-
 
 urlpatterns = [
     path("", list_and_create_questions, name="question-list-create"),

@@ -1,11 +1,12 @@
 # ※注意：このファイルはCI（GitHub Actions）の疎通確認用です。
 # 基本的なAPI構造が壊れていないかをチェックしているため、削除しないでください。
 import pytest
-from rest_framework import status
 from django.contrib.auth.models import User
+from rest_framework import status
 from rest_framework.test import APIClient
-from apps.questions.models import Question
+
 from apps.organizations.models import Organization
+from apps.questions.models import Question
 from apps.users.models import UserProfile
 
 
