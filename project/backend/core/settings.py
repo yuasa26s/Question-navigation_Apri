@@ -40,6 +40,8 @@ INSTALLED_APPS = [
     "apps.rag",
     "apps.questions",
     "pgvector",
+    "apps.dashboard",
+    "apps.dashboard",
     "apps.payments",
 ]
 
