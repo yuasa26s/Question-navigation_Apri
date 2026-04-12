@@ -31,6 +31,7 @@ services:
     container_name: project-backend
     command: >
       sh -c "while ! pg_isready -h db -p 5432; do sleep 1; done;
+      sleep 3;
       python manage.py migrate && 
       python manage.py runserver 0.0.0.0:8000"
     env_file:
@@ -65,6 +66,25 @@ services:
     ports:
       - '3000:3000'
     depends_on:
+      - backend
+
+  worker:
+    build:
+      context: ./project/backend
+      dockerfile: Dockerfile
+    container_name: project-worker
+    entrypoint: ""
+    command: >
+        sh -c "sleep 15;
+        celery -A core worker -l info"
+    env_file:
+      - .env
+    volumes:
+      - ./project/backend:/app
+      - model_cache:/app/.model_cache
+    depends_on:
+      - db
+      - redis
       - backend
 
 volumes:
