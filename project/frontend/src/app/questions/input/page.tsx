@@ -24,7 +24,7 @@ export default function InputPage() {
         </p>
         <p className="text-lg font-bold">うまく書けなくても問題ありません。</p>
         <p className="text-lg font-bold">
-          "わからない"をそのまま書くことが、質問づくりの第一歩です。
+          &ldquo;わからない&rdquo;をそのまま書くことが、質問づくりの第一歩です。
         </p>
       </div>
 
