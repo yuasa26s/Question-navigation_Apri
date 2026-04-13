@@ -47,7 +47,7 @@ class DashboardAggregator:
             },
             "recent_questions": [
                 {
-                    "id": str(q.id)[:7],  # 設計書のFIG-123形式に模して短縮
+                    "id": str(q.id),
                     "title": q.context[:20] + "...",
                     "date": q.created_at.strftime("%-m月%-d日"),
                     "is_resolved": q.is_resolved,
