@@ -17,7 +17,7 @@ export default function MenuCard({ title, description, href }: Props) {
       className="w-70 justify-cente. text-centeh-40 block flex flex-col items-center rounded-lg bg-yellow-200 p-8 transition-all hover:bg-yellow-300 hover:shadow-md active:scale-95"
     >
       <p className="text-lg font-bold">{title}</p>
-      <p className="mt-2 text-sm">{description}</p>
+      <p className="mt-2 whitespace-pre-wrap text-sm">{description}</p>
     </Link>
   )
 }

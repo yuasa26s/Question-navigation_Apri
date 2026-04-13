@@ -74,105 +74,110 @@ export default function QuestionPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
-      {/* ヘッダー */}
-      <Header title="Step 4：🤖 質問の骨格を自動生成しました" />
+      <div className="mx-auto w-full max-w-[1000px]">
+        {/* ヘッダー */}
+        <Header title="Step 4：🤖 質問の骨格を自動生成しました" />
 
-      {/* 説明テキスト */}
-      <div className="mb-8 mt-10 text-center">
-        <p className="text-lg font-bold">
-          あなたが整理した内容と、関連するナレッジをもとに
-        </p>
-        <p className="text-lg font-bold">
-          関連情報まとめと質問文を作成しています。
-        </p>
-        <p className="text-lg font-bold">
-          必要に応じて編集できますが、このままでも十分伝わる質問になっています。
-        </p>
-      </div>
-
-      <div className="mx-auto w-full max-w-xl">
-        {/* 関連情報まとめ */}
-        <p className="mb-4 cursor-pointer text-center font-bold text-blue-800">
-          関連情報まとめ
-        </p>
-
-        {/* 仮説ボックス */}
-        <div className="mb-4 whitespace-pre-wrap rounded-lg border border-gray-300 bg-white p-4 text-left">
-          {/* バックエンドの generated_reference を表示 */}
-          {question.generated_reference ||
-            '関連する社内資料を特定できませんでした。'}
+        {/* 説明テキスト */}
+        <div className="mb-8 mt-10 text-center">
+          <p className="text-lg font-bold">
+            あなたが整理した内容と、関連するナレッジをもとに
+          </p>
+          <p className="text-lg font-bold">
+            関連情報まとめと質問文を作成しています。
+          </p>
+          <p className="text-lg font-bold">
+            必要に応じて編集できますが、このままでも十分伝わる質問になっています。
+          </p>
         </div>
 
-        {/* ボタン2つ */}
-        <div className="mb-6 flex justify-end gap-4">
-          <ActionButton
-            label={`入力内容を見直し\n再検索する`}
-            href="/questions/input"
-            className="h-16 w-40 rounded-xl bg-gray-200 py-4 text-[12px] font-bold text-gray-700 transition-all hover:bg-gray-100"
-          />
-          <button
-            onClick={() => handleResolve(question.id)}
-            disabled={isResolving}
-            className="h-16 w-40 rounded-xl bg-green-200 py-4 text-[12px] font-bold text-gray-800 shadow-sm transition-all hover:bg-[#9FFFAB]"
-          >
-            <p className="text-lg font-bold">
-              {isResolving ? '更新中...' : '解決した！'}
-            </p>
-          </button>
-        </div>
+        <div className="mx-auto w-full max-w-xl">
+          {/* 関連情報まとめ */}
+          <p className="mb-4 cursor-pointer text-center font-bold text-blue-800">
+            関連情報まとめ
+          </p>
 
-        <p className="mb-4 cursor-pointer text-center font-bold">
-          関連情報まとめを読んでも解決しない場合は先輩に質問しよう！
-        </p>
+          {/* 仮説ボックス */}
+          <div className="mb-4 whitespace-pre-wrap rounded-lg border border-gray-300 bg-white p-4 text-left">
+            {/* バックエンドの generated_reference を表示 */}
+            {question.generated_reference ||
+              '関連する社内資料を特定できませんでした。'}
+          </div>
 
-        <div className="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-          {/* 操作ヘッダー：ここにメニューを置くことで本文と分離 */}
-          <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50/50 px-4 py-3">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-blue-400"></span>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400"></span>
+          {/* ボタン2つ */}
+          <div className="mb-6 flex justify-end gap-4">
+            <ActionButton
+              label={`入力内容を見直し\n再検索する`}
+              href="/questions/input"
+              className="h-16 w-40 bg-gray-200 py-4 text-[12px] font-bold text-gray-700 transition-all hover:bg-gray-100"
+            />
+            <button
+              onClick={() => handleResolve(question.id)}
+              disabled={isResolving}
+              className="h-16 w-40 rounded-lg bg-green-200 py-4 text-[12px] font-bold text-gray-800 shadow-sm transition-all hover:bg-[#9FFFAB]"
+            >
+              <p className="text-lg font-bold">
+                {isResolving ? '更新中...' : '解決した！'}
+              </p>
+            </button>
+          </div>
+
+          <p className="mb-4 cursor-pointer text-center font-bold">
+            関連情報まとめを読んでも解決しない場合は先輩に質問しよう！
+          </p>
+
+          <div className="flex flex-col overflow-hidden border border-gray-200 bg-white shadow-sm">
+            {/* 操作ヘッダー：ここにメニューを置くことで本文と分離 */}
+            <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50/50 px-4 py-3">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-blue-400"></span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400"></span>
+              </div>
+              <div className="relative h-8 w-52">
+                <ToneSelector onSelect={handleToneChange} />
+              </div>
             </div>
-            <div className="relative h-8 w-52">
-              <ToneSelector onSelect={handleToneChange} />
+
+            {/* 質問文エリア：ここだけがスクロールする */}
+            <div className="relative">
+              <textarea
+                className="scrollbar-thin scrollbar-thumb-gray-200 h-80 w-full resize-none p-6 text-[15px] leading-relaxed text-gray-800 outline-none focus:ring-0"
+                value={question.generated_question || ''}
+                onChange={(e) =>
+                  setQuestion({
+                    ...question,
+                    generated_question: e.target.value,
+                  })
+                }
+                placeholder="AIが質問を作成中です..."
+              />
             </div>
           </div>
 
-          {/* 質問文エリア：ここだけがスクロールする */}
-          <div className="relative">
-            <textarea
-              className="scrollbar-thin scrollbar-thumb-gray-200 h-80 w-full resize-none p-6 text-[15px] leading-relaxed text-gray-800 outline-none focus:ring-0"
-              value={question.generated_question || ''}
-              onChange={(e) =>
-                setQuestion({ ...question, generated_question: e.target.value })
-              }
-              placeholder="AIが質問を作成中です..."
+          {/* 下部ボタン3つ */}
+          <div className="mt-8 flex justify-center gap-4 pb-10">
+            <Link
+              href="/home"
+              className="flex h-16 w-40 flex-col items-center justify-center rounded-lg bg-[#FFF2AD] py-4 text-center transition-all hover:bg-[#FFEC82] active:scale-95"
+            >
+              <p className="text-[14px] font-bold leading-tight text-gray-700">
+                先輩に聞く
+              </p>
+              <p className="mt-0.5 scale-90 text-[12px] text-gray-800">
+                Slackに送る
+              </p>
+            </Link>
+            <ActionButton
+              label={`別の困りごとを\n整理する`}
+              href="/home"
+              className="h-16 w-40  bg-gray-200 py-4 text-[12px] font-bold text-gray-700 transition-all hover:bg-gray-100"
+            />
+            <ActionButton
+              label={`ダッシュボードを\n見る`}
+              href="/dashboard"
+              className="h-16 w-40 bg-green-200 py-4 text-[12px] font-bold text-gray-800 shadow-sm transition-all hover:bg-[#9FFFAB]"
             />
           </div>
-        </div>
-
-        {/* 下部ボタン3つ */}
-        <div className="mt-8 flex justify-center gap-4 pb-10">
-          <Link
-            href="/home"
-            className="flex h-16 w-40 flex-col items-center justify-center rounded-xl bg-[#FFF2AD] py-4 text-center transition-all hover:bg-[#FFEC82] active:scale-95"
-          >
-            <p className="text-[14px] font-bold leading-tight text-gray-700">
-              先輩に聞く
-            </p>
-            <p className="mt-0.5 scale-90 text-[12px] text-gray-800">
-              Slackに送る
-            </p>
-          </Link>
-          <ActionButton
-            label={`別の困りごとを\n整理する`}
-            href="/home"
-            className="h-16 w-40 rounded-xl bg-gray-200 py-4 text-[12px] font-bold text-gray-700 transition-all hover:bg-gray-100"
-          />
-          <ActionButton
-            label={`ダッシュボードを\n見る`}
-            href="/dashboard"
-            className="h-16 w-40 rounded-xl bg-green-200 py-4 text-[12px] font-bold text-gray-800 shadow-sm transition-all hover:bg-[#9FFFAB]"
-          />
         </div>
       </div>
     </div>
