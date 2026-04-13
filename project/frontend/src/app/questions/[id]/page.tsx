@@ -8,6 +8,7 @@ import Header from '@/features/question/components/flow/Header'
 import { getBaseUrl } from '@/lib/utils/api'
 import { Question } from '@/types/question'
 import { useQuestionResolve } from '@/features/question/useQuestionResolve'
+import ToneSelector from '@/features/question/components/flow/ToneSelector'
 
 export default function QuestionPage() {
   const params = useParams()
@@ -15,6 +16,31 @@ export default function QuestionPage() {
   const [question, setQuestion] = useState<Question | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const { handleResolve, isResolving } = useQuestionResolve()
+
+  const handleToneChange = async (tone: string) => {
+    setIsLoading(true) // 再生成中のローディング
+    try {
+      const baseUrl = getBaseUrl()
+      const res = await fetch(
+        `${baseUrl}/api/questions/${questionId}/refine/`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tone: tone }),
+          credentials: 'include',
+        },
+      )
+
+      if (!res.ok) throw new Error('Regenerate failed')
+
+      const newData = await res.json()
+      setQuestion(newData) // 新しい文体で state を更新！
+    } catch (err) {
+      console.error('再生成に失敗しました:', err)
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   useEffect(() => {
     const fetchQuestion = async () => {
@@ -80,14 +106,14 @@ export default function QuestionPage() {
         {/* ボタン2つ */}
         <div className="mb-6 flex justify-end gap-4">
           <ActionButton
-            label="入力内容を見直し再検索する"
+            label={`入力内容を見直し\n再検索する`}
             href="/questions/input"
-            className="w-45 flex items-center justify-center bg-gray-200 px-4 py-3 text-sm"
+            className="h-16 w-40 rounded-xl bg-gray-200 py-4 text-[12px] font-bold text-gray-700 transition-all hover:bg-gray-100"
           />
           <button
             onClick={() => handleResolve(question.id)}
             disabled={isResolving}
-            className="w-45 flex items-center justify-center rounded-lg bg-green-300 px-4 py-3 font-bold transition-all hover:opacity-80 active:scale-95 disabled:bg-gray-300"
+            className="h-16 w-40 rounded-xl bg-green-200 py-4 text-[12px] font-bold text-gray-800 shadow-sm transition-all hover:bg-[#9FFFAB]"
           >
             <p className="text-lg font-bold">
               {isResolving ? '更新中...' : '解決した！'}
@@ -95,35 +121,57 @@ export default function QuestionPage() {
           </button>
         </div>
 
-        {/* 質問文エリア */}
-        <div className="mb-4 rounded-lg border border-gray-300 bg-white p-4">
-          <textarea
-            className="h-70 w-full resize-none text-sm leading-relaxed outline-none"
-            value={question.generated_question || ''}
-            onChange={(e) =>
-              setQuestion({ ...question, generated_question: e.target.value })
-            }
-          />
+        <p className="mb-4 cursor-pointer text-center font-bold">
+          関連情報まとめを読んでも解決しない場合は先輩に質問しよう！
+        </p>
+
+        <div className="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+          {/* 操作ヘッダー：ここにメニューを置くことで本文と分離 */}
+          <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50/50 px-4 py-3">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-blue-400"></span>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400"></span>
+            </div>
+            <div className="relative h-8 w-52">
+              <ToneSelector onSelect={handleToneChange} />
+            </div>
+          </div>
+
+          {/* 質問文エリア：ここだけがスクロールする */}
+          <div className="relative">
+            <textarea
+              className="scrollbar-thin scrollbar-thumb-gray-200 h-80 w-full resize-none p-6 text-[15px] leading-relaxed text-gray-800 outline-none focus:ring-0"
+              value={question.generated_question || ''}
+              onChange={(e) =>
+                setQuestion({ ...question, generated_question: e.target.value })
+              }
+              placeholder="AIが質問を作成中です..."
+            />
+          </div>
         </div>
 
         {/* 下部ボタン3つ */}
-        <div className="flex justify-center gap-4">
+        <div className="mt-8 flex justify-center gap-4 pb-10">
           <Link
             href="/home"
-            className="w-40 rounded-lg bg-yellow-200 px-6 py-6 text-center text-sm"
+            className="flex h-16 w-40 flex-col items-center justify-center rounded-xl bg-[#FFF2AD] py-4 text-center transition-all hover:bg-[#FFEC82] active:scale-95"
           >
-            <p className="text-xl font-bold">先輩に聞く</p>
-            <p className="text-sm">Slackに送る</p>
+            <p className="text-[14px] font-bold leading-tight text-gray-700">
+              先輩に聞く
+            </p>
+            <p className="mt-0.5 scale-90 text-[12px] text-gray-800">
+              Slackに送る
+            </p>
           </Link>
           <ActionButton
-            label="別の困りごとを整理する"
+            label={`別の困りごとを\n整理する`}
             href="/home"
-            className="w-40 bg-gray-200 px-6 py-6"
+            className="h-16 w-40 rounded-xl bg-gray-200 py-4 text-[12px] font-bold text-gray-700 transition-all hover:bg-gray-100"
           />
           <ActionButton
-            label="ダッシュボードを見る"
+            label={`ダッシュボードを\n見る`}
             href="/dashboard"
-            className="w-40 bg-green-300 px-6 py-6"
+            className="h-16 w-40 rounded-xl bg-green-200 py-4 text-[12px] font-bold text-gray-800 shadow-sm transition-all hover:bg-[#9FFFAB]"
           />
         </div>
       </div>

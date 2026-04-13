@@ -22,10 +22,16 @@ export default function ActionButton({
   return (
     <Link
       href={href}
-      className={`${className} inline-block rounded-lg text-center`}
+      className={`${className} inline-flex flex-col items-center justify-center rounded-lg text-center`}
     >
-      <p className="text-lg font-bold">{label}</p>
-      {description && <p className="mt-1 text-sm opacity-80">{description}</p>}
+      <p className="leading-tigh whitespace-pre-wrap text-[13px] font-bold">
+        {label}
+      </p>
+      {description && (
+        <p className="mt-0.5 text-[10px] leading-none opacity-80">
+          {description}
+        </p>
+      )}
     </Link>
   )
 }
