@@ -24,7 +24,7 @@ export default function ActionButton({
       href={href}
       className={`${className} inline-flex flex-col items-center justify-center rounded-lg text-center`}
     >
-      <p className="leading-tigh whitespace-pre-wrap text-[13px] font-bold">
+      <p className="whitespace-pre-wrap text-[13px] font-bold leading-tight">
         {label}
       </p>
       {description && (

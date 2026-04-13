@@ -13,7 +13,7 @@ export const useQuestionResolve = () => {
     try {
       await updateResolveStatus(questionId, true)
       // 成功したらダッシュボードへ
-      router.push('/dashboard')
+      router.push('/questions/dashboard')
     } catch (error) {
       console.error('Resolve Error:', error)
       alert('解決状態の更新に失敗しました。')

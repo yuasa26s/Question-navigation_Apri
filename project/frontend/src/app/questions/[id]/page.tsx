@@ -15,10 +15,12 @@ export default function QuestionPage() {
   const questionId = params.id
   const [question, setQuestion] = useState<Question | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [isRefining, setIsRefining] = useState(false)
+
   const { handleResolve, isResolving } = useQuestionResolve()
 
   const handleToneChange = async (tone: string) => {
-    setIsLoading(true) // 再生成中のローディング
+    setIsRefining(true) // テキストエリア内のローディング開始
     try {
       const baseUrl = getBaseUrl()
       const res = await fetch(
@@ -34,11 +36,11 @@ export default function QuestionPage() {
       if (!res.ok) throw new Error('Regenerate failed')
 
       const newData = await res.json()
-      setQuestion(newData) // 新しい文体で state を更新！
+      setQuestion(newData)
     } catch (err) {
       console.error('再生成に失敗しました:', err)
     } finally {
-      setIsLoading(false)
+      setIsRefining(false) // ローディング解除
     }
   }
 
@@ -65,8 +67,13 @@ export default function QuestionPage() {
 
   if (isLoading)
     return (
-      <div className="p-8 text-center">
-        🤖 生成した回答を読み込んでいます...
+      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-blue-500 border-t-transparent"></div>
+          <p className="font-bold text-gray-500">
+            🤖 質問の骨格を読み込んでいます...
+          </p>
+        </div>
       </div>
     )
   if (!question)
@@ -130,11 +137,18 @@ export default function QuestionPage() {
             {/* 操作ヘッダー：ここにメニューを置くことで本文と分離 */}
             <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50/50 px-4 py-3">
               <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-blue-400"></span>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400"></span>
+                <span
+                  className={`h-2 w-2 rounded-full ${isRefining ? 'animate-ping bg-blue-500' : 'bg-blue-400'}`}
+                ></span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
+                  {isRefining ? 'AI Thinking...' : 'AI Generated'}
+                </span>
               </div>
               <div className="relative h-8 w-52">
-                <ToneSelector onSelect={handleToneChange} />
+                <ToneSelector
+                  onSelect={handleToneChange}
+                  disabled={isRefining}
+                />
               </div>
             </div>
 
@@ -143,41 +157,50 @@ export default function QuestionPage() {
               <textarea
                 className="scrollbar-thin scrollbar-thumb-gray-200 h-80 w-full resize-none p-6 text-[15px] leading-relaxed text-gray-800 outline-none focus:ring-0"
                 value={question.generated_question || ''}
+                disabled={isRefining}
                 onChange={(e) =>
                   setQuestion({
                     ...question,
                     generated_question: e.target.value,
                   })
                 }
-                placeholder="AIが質問を作成中です..."
               />
+              {/* ローディングオーバーレイ：isRefining が true の時だけ出す */}
+              {isRefining && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[1px]">
+                  <div className="mb-2 h-6 w-6 animate-spin rounded-full border-2 border-blue-500 border-t-transparent"></div>
+                  <p className="text-xs font-bold text-blue-600">
+                    文体を再構成しています...
+                  </p>
+                </div>
+              )}
             </div>
           </div>
+        </div>
 
-          {/* 下部ボタン3つ */}
-          <div className="mt-8 flex justify-center gap-4 pb-10">
-            <Link
-              href="/home"
-              className="flex h-16 w-40 flex-col items-center justify-center rounded-lg bg-[#FFF2AD] py-4 text-center transition-all hover:bg-[#FFEC82] active:scale-95"
-            >
-              <p className="text-[14px] font-bold leading-tight text-gray-700">
-                先輩に聞く
-              </p>
-              <p className="mt-0.5 scale-90 text-[12px] text-gray-800">
-                Slackに送る
-              </p>
-            </Link>
-            <ActionButton
-              label={`別の困りごとを\n整理する`}
-              href="/home"
-              className="h-16 w-40  bg-gray-200 py-4 text-[12px] font-bold text-gray-700 transition-all hover:bg-gray-100"
-            />
-            <ActionButton
-              label={`ダッシュボードを\n見る`}
-              href="/dashboard"
-              className="h-16 w-40 bg-green-200 py-4 text-[12px] font-bold text-gray-800 shadow-sm transition-all hover:bg-[#9FFFAB]"
-            />
-          </div>
+        {/* 下部ボタン3つ */}
+        <div className="mt-8 flex justify-center gap-4 pb-10">
+          <Link
+            href="/home"
+            className="flex h-16 w-40 flex-col items-center justify-center rounded-lg bg-[#FFF2AD] py-4 text-center transition-all hover:bg-[#FFEC82] active:scale-95"
+          >
+            <p className="text-[14px] font-bold leading-tight text-gray-700">
+              先輩に聞く
+            </p>
+            <p className="mt-0.5 scale-90 text-[12px] text-gray-800">
+              Slackに送る
+            </p>
+          </Link>
+          <ActionButton
+            label={`別の困りごとを\n整理する`}
+            href="/home"
+            className="h-16 w-40  bg-gray-200 py-4 text-[12px] font-bold text-gray-700 transition-all hover:bg-gray-100"
+          />
+          <ActionButton
+            label={`ダッシュボードを\n見る`}
+            href="/questions/dashboard"
+            className="h-16 w-40 bg-green-200 py-4 text-[12px] font-bold text-gray-800 shadow-sm transition-all hover:bg-[#9FFFAB]"
+          />
         </div>
       </div>
     </div>
