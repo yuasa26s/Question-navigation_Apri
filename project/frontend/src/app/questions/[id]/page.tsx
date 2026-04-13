@@ -1,24 +1,58 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import ActionButton from '@/features/question/components/flow/ActionButton'
+import Header from '@/features/question/components/flow/Header'
+import { getBaseUrl } from '@/lib/utils/api'
+import { Question } from '@/types/question'
+import { useQuestionResolve } from '@/features/question/useQuestionResolve'
 
 export default function QuestionPage() {
-  return (
-    <div className="flex min-h-screen flex-col items-center bg-gray-50 p-6">
-      {/* ヘッダー */}
-      <div className="mb-6 flex w-full items-center border-b pb-2">
-        <Link
-          href="/home"
-          className="mr-4 rounded bg-gray-200 px-3 py-1 text-base text-gray-800"
-        >
-          🌏HOME
-        </Link>
-        <p className="text-base font-bold text-gray-800">
-          Step 4：質問の骨格を自動生成しました
-        </p>
+  const params = useParams()
+  const questionId = params.id
+  const [question, setQuestion] = useState<Question | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const { handleResolve, isResolving } = useQuestionResolve()
+
+  useEffect(() => {
+    const fetchQuestion = async () => {
+      try {
+        const baseUrl = getBaseUrl()
+        const res = await fetch(`${baseUrl}/api/questions/${questionId}/`, {
+          credentials: 'include',
+        })
+        if (!res.ok) throw new Error('FETCH_ERROR')
+
+        const data: Question = await res.json()
+        setQuestion(data)
+      } catch (err) {
+        console.error('Failed to fetch question:', err)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    if (questionId) fetchQuestion()
+  }, [questionId])
+
+  if (isLoading)
+    return (
+      <div className="p-8 text-center">
+        🤖 生成した回答を読み込んでいます...
       </div>
+    )
+  if (!question)
+    return <div className="p-8 text-center">データが見つかりませんでした</div>
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-8">
+      {/* ヘッダー */}
+      <Header title="Step 4：🤖 質問の骨格を自動生成しました" />
 
       {/* 説明テキスト */}
-      <div className="mb-8 text-center">
+      <div className="mb-8 mt-10 text-center">
         <p className="text-lg font-bold">
           あなたが整理した内容と、関連するナレッジをもとに
         </p>
@@ -30,21 +64,17 @@ export default function QuestionPage() {
         </p>
       </div>
 
-      <div className="w-full max-w-xl">
+      <div className="mx-auto w-full max-w-xl">
         {/* 関連情報まとめ */}
         <p className="mb-4 cursor-pointer text-center font-bold text-blue-800">
           関連情報まとめ
         </p>
 
         {/* 仮説ボックス */}
-        <div className="mb-4 rounded-lg border border-gray-300 bg-white p-4">
-          <p className="font-bold">【仮説】</p>
-          <p className="mt-2">
-            依存関係の設定が不足している可能性があります。この問題を解決するためには設定ファイルを確認することが重要です。まずは基本的な設定から見直してみましょう。
-          </p>
-          <p className="mt-2 text-sm text-gray-500">
-            （参考：類似ケースでは X の設定不足が原因となることが多いようです）
-          </p>
+        <div className="mb-4 whitespace-pre-wrap rounded-lg border border-gray-300 bg-white p-4 text-left">
+          {/* バックエンドの generated_reference を表示 */}
+          {question.generated_reference ||
+            '関連する社内資料を特定できませんでした。'}
         </div>
 
         {/* ボタン2つ */}
@@ -54,18 +84,25 @@ export default function QuestionPage() {
             href="/questions/input"
             className="w-45 flex items-center justify-center bg-gray-200 px-4 py-3 text-sm"
           />
-          <ActionButton
-            label="解決した！"
-            href="/dashboard"
-            className="w-45 flex items-center justify-center bg-green-300 px-8 py-6 text-sm"
-          />
+          <button
+            onClick={() => handleResolve(question.id)}
+            disabled={isResolving}
+            className="w-45 flex items-center justify-center rounded-lg bg-green-300 px-4 py-3 font-bold transition-all hover:opacity-80 active:scale-95 disabled:bg-gray-300"
+          >
+            <p className="text-lg font-bold">
+              {isResolving ? '更新中...' : '解決した！'}
+            </p>
+          </button>
         </div>
 
         {/* 質問文エリア */}
         <div className="mb-4 rounded-lg border border-gray-300 bg-white p-4">
           <textarea
-            className="h-70 w-full resize-none text-sm outline-none"
-            defaultValue={`環境構築のステップ3でエラーが発生し、原因がわからず先に進めません。\n\n【状況】\nステップ3の依存関係インストール時にエラーが出ています。\n\n【困っている点】\nマニュアルを確認しましたが、該当箇所が見つからず、原因が特定できません。\n\n【試したこと】\n・マニュアルの再確認\n・再インストール\n・関連する設定ファイルの確認\n\n【仮説】\n依存関係の設定が不足している可能性があります。`}
+            className="h-70 w-full resize-none text-sm leading-relaxed outline-none"
+            value={question.generated_question || ''}
+            onChange={(e) =>
+              setQuestion({ ...question, generated_question: e.target.value })
+            }
           />
         </div>
 
