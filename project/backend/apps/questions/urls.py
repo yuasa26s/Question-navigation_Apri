@@ -1,10 +1,19 @@
 from django.urls import path
+from .views import (
+    generate_question,
+    list_and_create_questions,
+    manage_question,
+    refine_question,
+    resolve_question,
+    update_question,
+)
 
-from .views import generate_question_mock, get_question_mock
 
 urlpatterns = [
-    # pathの第一引数は空にすることで、親の 'api/questions/' に続く形になります
-    # <uuid:pk> とすることで、Next.jsから送られてくるIDを受け取ります
-    path("<uuid:pk>/generate/", generate_question_mock, name="question-generate-mock"),
-    path("<uuid:pk>/", get_question_mock, name="question-detail-mock"),
+    path("", list_and_create_questions, name="question-list-create"),
+    path("<uuid:pk>/", manage_question, name="question-detail-delete"),
+    path("<uuid:pk>/update/", update_question, name="question-update"),
+    path("<uuid:pk>/generate/", generate_question, name="question-generate"),
+    path("<uuid:pk>/refine/", refine_question, name="question-refine"),
+    path("<uuid:pk>/resolve/", resolve_question, name="question-resolve"),
 ]

@@ -1,32 +1,29 @@
-import DashboardBarChart from "@/components/DashboardBarChart";
-import DashboardLineChart from "@/components/DashboardLineChart";
+import DashboardBarChart from '@/features/admin/components/DashboardBarChart'
+import DashboardLineChart from '@/features/admin/components/DashboardLineChart'
 import {
   summaryCards,
   stuckTypeRows,
   userRows,
   barChartData,
   lineChartData,
-} from "@/features/admin/mockDashboardData";
+} from '@/features/admin/mockDashboardData'
 
 type SummaryCardProps = {
-  title: string;
-  value: string;
-  sub: string;
-};
-
-
-const barChartValues = [72, 88, 70, 66, 102];
-const lineChartValues = [42, 48, 65, 30, 44, 71, 86];
-const lineLabels = ["5月9日", "7月", "11月", "翌年1月", "2月", "3月", "4月"];
+  title: string
+  value: string
+  sub: string
+}
 
 function SummaryCard({ title, value, sub }: SummaryCardProps) {
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
       <p className="text-sm font-medium text-gray-500">{title}</p>
-      <p className="mt-4 text-4xl font-bold tracking-tight text-gray-900">{value}</p>
+      <p className="mt-4 text-4xl font-bold tracking-tight text-gray-900">
+        {value}
+      </p>
       <p className="mt-3 text-sm text-gray-400">{sub}</p>
     </div>
-  );
+  )
 }
 
 function SimplePieChart() {
@@ -52,70 +49,7 @@ function SimplePieChart() {
         </div>
       </div>
     </div>
-  );
-}
-
-function SimpleBarChart() {
-  const max = Math.max(...barChartValues);
-
-  return (
-    <div className="mt-4">
-      <div className="flex h-64 items-end justify-around gap-6 rounded-lg border border-gray-100 bg-white p-4">
-        {barChartValues.map((value, index) => (
-          <div key={index} className="flex w-full flex-col items-center justify-end">
-            <div
-              className="w-12 rounded-t-md bg-gray-700"
-              style={{ height: `${(value / max) * 180}px` }}
-            />
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-4 flex flex-wrap gap-4 text-xs text-gray-500">
-        <span>● 詰まる</span>
-        <span>● 手順が不明</span>
-        <span>● アンケートテスト</span>
-        <span>● 質問生成数</span>
-        <span>● 文化醸成</span>
-      </div>
-    </div>
-  );
-}
-
-function SimpleLineChart() {
-  const width = 560;
-  const height = 180;
-  const max = Math.max(...lineChartValues);
-  const min = Math.min(...lineChartValues);
-
-  const points = lineChartValues
-    .map((v, i) => {
-      const x = (i / (lineChartValues.length - 1)) * (width - 40) + 20;
-      const y = height - ((v - min) / (max - min || 1)) * (height - 40) - 20;
-      return `${x},${y}`;
-    })
-    .join(" ");
-
-  return (
-    <div className="mt-3 rounded-lg border border-gray-100 bg-white p-4">
-      <svg viewBox={`0 0 ${width} ${height}`} className="h-52 w-full">
-        <line x1="20" y1="20" x2="20" y2="160" stroke="#d1d5db" strokeWidth="1" />
-        <line x1="20" y1="160" x2="540" y2="160" stroke="#d1d5db" strokeWidth="1" />
-        <polyline fill="none" stroke="#111827" strokeWidth="2.5" points={points} />
-        {lineChartValues.map((v, i) => {
-          const x = (i / (lineChartValues.length - 1)) * (width - 40) + 20;
-          const y = height - ((v - min) / (max - min || 1)) * (height - 40) - 20;
-          return <circle key={i} cx={x} cy={y} r="3.5" fill="#111827" />;
-        })}
-      </svg>
-
-      <div className="mt-2 flex justify-between text-xs text-gray-400">
-        {lineLabels.map((label) => (
-          <span key={label}>{label}</span>
-        ))}
-      </div>
-    </div>
-  );
+  )
 }
 
 export default function DashboardPage() {
@@ -124,11 +58,13 @@ export default function DashboardPage() {
       <div className="mx-auto max-w-7xl">
         <section className="border-2 border-blue-500 bg-white">
           <div className="flex items-center justify-between px-6 py-3">
-            <h1 className="text-lg font-bold text-gray-900">全体ダッシュボード（管理者）</h1>
+            <h1 className="text-lg font-bold text-gray-900">
+              全体ダッシュボード（管理者）
+            </h1>
 
             <div className="flex items-center gap-2 text-sm text-gray-700">
-            <span>ログイン</span>
-            <span className="font-medium">鈴木ゆり</span>
+              <span>ログイン</span>
+              <span className="font-medium">鈴木ゆり</span>
             </div>
           </div>
         </section>
@@ -167,7 +103,9 @@ export default function DashboardPage() {
 
           <div className="mt-6 grid gap-6 xl:grid-cols-12">
             <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm xl:col-span-5">
-              <h2 className="text-sm font-bold text-gray-800">詰まりタイプの割合（組織全体）</h2>
+              <h2 className="text-sm font-bold text-gray-800">
+                詰まりタイプの割合（組織全体）
+              </h2>
 
               <div className="mt-4 overflow-hidden rounded-lg border border-gray-100">
                 <table className="w-full text-left text-sm">
@@ -182,8 +120,12 @@ export default function DashboardPage() {
                     {stuckTypeRows.map((row) => (
                       <tr key={row.label} className="border-t border-gray-100">
                         <td className="px-4 py-3 text-gray-700">{row.label}</td>
-                        <td className="px-4 py-3 font-medium text-gray-900">{row.count}</td>
-                        <td className="px-4 py-3 text-gray-600">{row.change}</td>
+                        <td className="px-4 py-3 font-medium text-gray-900">
+                          {row.count}
+                        </td>
+                        <td className="px-4 py-3 text-gray-600">
+                          {row.change}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -200,20 +142,24 @@ export default function DashboardPage() {
 
             <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm xl:col-span-7">
               <div>
-                <h2 className="text-sm font-bold text-gray-800">ステップ別の詰まり数（組織全体）</h2>
+                <h2 className="text-sm font-bold text-gray-800">
+                  ステップ別の詰まり数（組織全体）
+                </h2>
                 <p className="mt-1 text-xs text-gray-400">
                   このグラフは、当月質問生成フローの各ステップで発生した詰まりの数を示します。
                 </p>
               </div>
 
-             <DashboardBarChart data={barChartData} />
+              <DashboardBarChart data={barChartData} />
             </section>
           </div>
 
           <div className="mt-6 grid gap-6 xl:grid-cols-12">
             <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm xl:col-span-5">
               <div className="mb-4 flex items-center justify-between gap-3">
-                <h2 className="text-sm font-bold text-gray-800">ユーザー別の詰まり傾向（UIのみ）</h2>
+                <h2 className="text-sm font-bold text-gray-800">
+                  ユーザー別の詰まり傾向（UIのみ）
+                </h2>
                 <input
                   type="text"
                   placeholder="検索..."
@@ -223,10 +169,15 @@ export default function DashboardPage() {
 
               <div className="space-y-4">
                 {userRows.map((user) => (
-                  <div key={user.name} className="border-b border-gray-100 pb-4 last:border-b-0">
+                  <div
+                    key={user.name}
+                    className="border-b border-gray-100 pb-4 last:border-b-0"
+                  >
                     <p className="font-semibold text-gray-900">{user.name}</p>
                     <p className="mt-1 text-sm text-gray-500">{user.role}</p>
-                    <p className="mt-1 text-sm font-medium text-gray-700">{user.status}</p>
+                    <p className="mt-1 text-sm font-medium text-gray-700">
+                      {user.status}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -234,12 +185,16 @@ export default function DashboardPage() {
 
             <div className="flex flex-col gap-6 xl:col-span-7">
               <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                <h2 className="text-sm font-bold text-gray-800">質問生成数の推移</h2>
+                <h2 className="text-sm font-bold text-gray-800">
+                  質問生成数の推移
+                </h2>
                 <DashboardLineChart data={lineChartData} />
               </section>
 
               <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                <h2 className="text-sm font-bold text-gray-800">マニュアル改訂提案（UIのみ）</h2>
+                <h2 className="text-sm font-bold text-gray-800">
+                  マニュアル改訂提案（UIのみ）
+                </h2>
                 <div className="mt-4 space-y-2 text-sm text-gray-700">
                   <p>・Git運用の手順が分かりづらい箇所があります</p>
                   <p>・環境構築のステップ3〜4で詰まりが多発しています</p>
@@ -252,5 +207,5 @@ export default function DashboardPage() {
         </section>
       </div>
     </main>
-  );
+  )
 }

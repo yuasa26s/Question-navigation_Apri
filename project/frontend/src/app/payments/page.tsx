@@ -1,29 +1,31 @@
-import Link from "next/link";
+import Link from 'next/link'
 
 const paymentCards = [
   {
-    title: "利用料金",
-    value: "137,000円",
-    sub: "次回請求予定日4月30日",
+    title: '利用料金',
+    value: '137,000円',
+    sub: '次回請求予定日4月30日',
   },
   {
-    title: "利用人数",
-    value: "65名",
-    sub: "前月比+4名",
+    title: '利用人数',
+    value: '65名',
+    sub: '前月比+4名',
   },
   {
-    title: "現在のプラン",
-    value: "プレミアムプラン",
-    sub: "利用開始　2025年11月1日",
+    title: '現在のプラン',
+    value: 'プレミアムプラン',
+    sub: '利用開始　2025年11月1日',
   },
-];
+]
 
 export default function PaymentsPage() {
   return (
     <main className="min-h-screen bg-[#f7f7f7]">
       <header className="border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <h1 className="text-sm font-bold text-gray-900">決済画面（管理者）</h1>
+          <h1 className="text-sm font-bold text-gray-900">
+            決済画面（管理者）
+          </h1>
 
           <div className="flex items-center gap-8">
             <div className="flex items-center gap-2 text-sm text-gray-700">
@@ -46,7 +48,9 @@ export default function PaymentsPage() {
               className="rounded-md border border-gray-200 bg-white px-4 py-5 shadow-sm"
             >
               <p className="text-xs font-bold text-gray-700">{card.title}</p>
-              <p className="mt-3 text-4xl font-bold text-gray-900">{card.value}</p>
+              <p className="mt-3 text-4xl font-bold text-gray-900">
+                {card.value}
+              </p>
               <p className="mt-3 text-sm text-gray-400">{card.sub}</p>
             </div>
           ))}
@@ -77,7 +81,7 @@ export default function PaymentsPage() {
 
         <div className="mt-24 flex justify-end">
           <Link
-            href="/questions/dashboard"
+            href="/admin/dashboard"
             className="rounded-md bg-[#a8f08f] px-8 py-4 text-center text-lg font-bold text-gray-900"
           >
             ダッシュボードに戻る
@@ -89,5 +93,5 @@ export default function PaymentsPage() {
         </div>
       </div>
     </main>
-  );
+  )
 }

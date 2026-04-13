@@ -1,4 +1,4 @@
-"use client";
+'use client'
 
 import {
   ResponsiveContainer,
@@ -8,16 +8,16 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-} from "recharts";
+} from 'recharts'
 
 type ChartItem = {
-  name: string;
-  value: number;
-};
+  name: string
+  value: number
+}
 
 type Props = {
-  data: ChartItem[];
-};
+  data: ChartItem[]
+}
 
 export default function DashboardLineChart({ data }: Props) {
   return (
@@ -25,7 +25,10 @@ export default function DashboardLineChart({ data }: Props) {
       <p className="mb-2 text-sm text-gray-500">質問数（件）</p>
 
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 16, right: 16, left: 8, bottom: 16 }}>
+        <LineChart
+          data={data}
+          margin={{ top: 16, right: 16, left: 8, bottom: 16 }}
+        >
           <CartesianGrid strokeDasharray="3 3" vertical={false} />
           <XAxis dataKey="name" tick={{ fontSize: 12 }} />
           <YAxis tick={{ fontSize: 12 }} />
@@ -41,5 +44,5 @@ export default function DashboardLineChart({ data }: Props) {
         </LineChart>
       </ResponsiveContainer>
     </div>
-  );
+  )
 }

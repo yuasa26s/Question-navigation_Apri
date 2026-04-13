@@ -1,11 +1,13 @@
-import Link from "next/link";
+import Link from 'next/link'
 
 export default function PaymentSuccessPage() {
   return (
     <main className="min-h-screen bg-[#f7f7f7]">
       <header className="border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <h1 className="text-sm font-bold text-gray-900">決済画面（管理者）</h1>
+          <h1 className="text-sm font-bold text-gray-900">
+            決済画面（管理者）
+          </h1>
 
           <div className="flex items-center gap-8">
             <div className="flex items-center gap-2 text-sm text-gray-700">
@@ -44,5 +46,5 @@ export default function PaymentSuccessPage() {
         </div>
       </div>
     </main>
-  );
+  )
 }
