@@ -27,6 +27,5 @@ urlpatterns = [
     path("api/auth/", include("apps.users.urls")),
     path("api/questions/", include("apps.questions.urls")),
     path("api/payments/", include("apps.payments.urls")),
-    path("api/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
-    path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    path("api/dashboard/", include("apps.dashboard.urls")),
 ]
