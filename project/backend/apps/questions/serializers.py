@@ -1,4 +1,5 @@
 from rest_framework import serializers
+
 from .models import Question
 
 
@@ -7,6 +8,7 @@ class QuestionSerializer(serializers.ModelSerializer):
     Question モデルの読み取り用シリアライザ
     GET /questions, GET /questions/{id} で使用
     """
+
     user_id = serializers.IntegerField(source="user.id", read_only=True)
     knowledge_documents = serializers.SerializerMethodField()
 
@@ -45,16 +47,14 @@ class QuestionSerializer(serializers.ModelSerializer):
         """
         knowledge_documents は id と title のみ返す
         """
-        return [
-            {"id": str(doc.id), "title": doc.title}
-            for doc in obj.knowledge_documents.all()
-        ]
+        return [{"id": str(doc.id), "title": doc.title} for doc in obj.knowledge_documents.all()]
 
 
 class QuestionCreateSerializer(serializers.ModelSerializer):
     """
     POST /questions で使用する入力用シリアライザ
     """
+
     class Meta:
         model = Question
         fields = [
@@ -92,6 +92,7 @@ class QuestionUpdateSerializer(serializers.ModelSerializer):
     PATCH /questions/{id} で使用する更新用シリアライザ
     status が draft または failed の場合のみ使用可能
     """
+
     class Meta:
         model = Question
         fields = [
@@ -111,6 +112,7 @@ class QuestionResolveSerializer(serializers.ModelSerializer):
     PATCH /questions/{id}/resolve で使用するシリアライザ
     is_resolved のみ更新可能
     """
+
     class Meta:
         model = Question
         fields = ["is_resolved"]
@@ -126,6 +128,7 @@ class QuestionRefineSerializer(serializers.Serializer):
     POST /questions/{id}/refine で使用するシリアライザ
     tone のみ受け取る
     """
+
     TONE_CHOICES = ["polite", "casual", "concise", "neutral"]
 
     tone = serializers.ChoiceField(choices=TONE_CHOICES)
