@@ -1,22 +1,37 @@
-//「ダッシュボードを見る」のような汎用ボタン
+/**
+ * 汎用アクションボタンコンポーネント
+ * @param label - ボタンのメインテキスト
+ * @param description - ラベルの下に表示する補足説明（任意）
+ */
+
 import Link from 'next/link'
 
-//label=ボタンに表示する文字
 type Props = {
   label: string
   href: string
   className?: string
+  description?: string
 }
 
-export default function ActionButton({ label, href, className }: Props) {
+export default function ActionButton({
+  label,
+  href,
+  className,
+  description,
+}: Props) {
   return (
     <Link
       href={href}
-      className={`${className} inline-block rounded-lg text-center`}
+      className={`${className} inline-flex flex-col items-center justify-center rounded-lg text-center`}
     >
-      <p className="text-lg font-bold">{label}</p>
+      <p className="whitespace-pre-wrap text-[13px] font-bold leading-tight">
+        {label}
+      </p>
+      {description && (
+        <p className="mt-0.5 text-[10px] leading-none opacity-80">
+          {description}
+        </p>
+      )}
     </Link>
   )
 }
-
-//${className}=固定のclassに、外から渡されたclassを追加できるという仕組み
