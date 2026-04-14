@@ -20,9 +20,11 @@ export default function QuestionPage() {
   const { handleResolve, isResolving } = useQuestionResolve()
 
   const handleToneChange = async (tone: string) => {
-    setIsRefining(true) // テキストエリア内のローディング開始
+    setIsRefining(true)
     try {
       const baseUrl = getBaseUrl()
+
+      // 1. 文体変更の依頼を出す (Celeryタスクを起動)
       const res = await fetch(
         `${baseUrl}/api/questions/${questionId}/refine/`,
         {
@@ -33,14 +35,63 @@ export default function QuestionPage() {
         },
       )
 
-      if (!res.ok) throw new Error('Regenerate failed')
+      if (!res.ok) throw new Error('Regenerate request failed')
 
-      const newData = await res.json()
-      setQuestion(newData)
+      // 2. ポーリング処理：バックエンドの STATUS_CHOICES に基づいて判定
+      let pollCount = 0
+      const maxPolls = 20 // 3秒間隔 × 20回 = 最大60秒（Celeryのリトライ待ち時間も考慮）
+
+      const poll = async () => {
+        if (pollCount >= maxPolls) {
+          console.error('Timeout: AI generation took too long')
+          setIsRefining(false)
+          return
+        }
+
+        try {
+          const checkRes = await fetch(
+            `${baseUrl}/api/questions/${questionId}/`,
+            {
+              credentials: 'include',
+            },
+          )
+          const data: Question = await checkRes.json()
+
+          // バックエンドのステータスに応じた分岐
+          switch (data.status) {
+            case 'completed': // "成功"
+              setQuestion(data)
+              setIsRefining(false)
+              break
+            case 'failed': // "失敗"
+              console.error('Backend generation failed:', data.error_message)
+              setIsRefining(false)
+              break
+            case 'processing': // "生成中"
+            case 'draft': // "入力済" (念のため)
+            default:
+              pollCount++
+              setTimeout(poll, 3000) // 3秒後に再試行
+              break
+          }
+        } catch (pollErr) {
+          console.error('Polling error:', pollErr)
+          setIsRefining(false)
+        }
+      }
+
+      // 202 Accepted を受け取ったらポーリング開始
+      if (res.status === 202) {
+        poll()
+      } else {
+        // 即時返ってきた場合（バックエンドの仕様変更への備え）
+        const newData = await res.json()
+        setQuestion(newData)
+        setIsRefining(false)
+      }
     } catch (err) {
       console.error('再生成に失敗しました:', err)
-    } finally {
-      setIsRefining(false) // ローディング解除
+      setIsRefining(false)
     }
   }
 
