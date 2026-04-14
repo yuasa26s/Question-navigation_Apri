@@ -3,7 +3,6 @@ from django.urls import include, path, re_path
 from drf_yasg import openapi
 from drf_yasg.views import get_schema_view
 from rest_framework import permissions
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 schema_view = get_schema_view(
     openapi.Info(
@@ -28,5 +27,4 @@ urlpatterns = [
     path("api/questions/", include("apps.questions.urls")),
     path("api/payments/", include("apps.payments.urls")),
     path("api/dashboard/", include("apps.dashboard.urls")),
-
 ]
