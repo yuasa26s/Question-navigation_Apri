@@ -58,10 +58,17 @@ class StripeService:
             sub_id = data_obj.get("subscription")
 
             if org_id:
-                org = Organization.objects.get(id=org_id)
-                if customer_id:
-                    org.stripe_customer_id = customer_id
-                    org.save()
+                try:
+                    # 存在しないIDの場合に例外が飛ぶのを防ぐ
+                    org = Organization.objects.get(id=org_id)
+                    if customer_id:
+                        org.stripe_customer_id = customer_id
+                        org.save()
+                except Organization.DoesNotExist:
+                    # ログを詳細に出すことで、トラブルシューティングを容易にする
+                    logger.error(f"Organization not found for checkout session: {org_id}")
+                    # ここで処理を中断し、これ以上の不整合を防ぐ
+                    return None
 
             # 【検証結果の反映】Sessionオブジェクトはデータが薄いため、Sub IDで再取得して同期
             if sub_id:
