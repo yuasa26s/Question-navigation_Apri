@@ -1,7 +1,7 @@
 import { useRouter } from 'next/navigation'
 import { useQuestionStore } from '@/features/question/store/useQuestionStore'
-import { getBaseUrl } from '@/lib/utils/api'
 import { useState } from 'react'
+import { apiClient } from '@/lib/utils/apiClient'
 
 export const useQuestionActions = () => {
   const router = useRouter()
@@ -21,38 +21,23 @@ export const useQuestionActions = () => {
     const timeoutId = setTimeout(() => controller.abort(), 30000) // 30秒でタイムアウト
 
     try {
-      const baseUrl = getBaseUrl()
-
       // --- ステップ1: 保存 ---
-      const saveRes = await fetch(`${baseUrl}/api/questions/`, {
+      const { data: savedData } = await apiClient('/api/questions/', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify({ problem_type, tried, context }),
         signal: controller.signal,
       })
 
-      if (!saveRes.ok) throw new Error('SAVE_FAILED')
-
-      const savedData = await saveRes.json()
       const questionId = savedData.id
 
-      // --- ステップ2: 生成開始 ---
-      const genRes = await fetch(
-        `${baseUrl}/api/questions/${questionId}/generate/`,
-        {
-          method: 'POST',
-          credentials: 'include',
-        },
-      )
-
-      if (!genRes.ok) {
-        // バックエンドからエラー詳細が取れる場合の処理
-        const errorData = await genRes.json().catch(() => ({}))
-        if (errorData.error_code === 'no_relevant_docs')
-          throw new Error('NO_RELEVANT_DOCS')
-        throw new Error('GEN_FAILED')
+      if (!questionId) {
+        throw new Error('SAVE_FAILED')
       }
+
+      // --- ステップ2: 生成開始 ---
+      await apiClient(`/api/questions/${questionId}/generate/`, {
+        method: 'POST',
+      })
 
       // --- ステップ3: 成功時 ---
       clearTimeout(timeoutId)

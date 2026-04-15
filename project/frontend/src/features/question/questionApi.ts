@@ -1,17 +1,17 @@
-import { getBaseUrl } from '@/lib/utils/api'
 import { Question } from '@/types/question'
-
-const baseUrl = getBaseUrl()
+import { apiClient } from '@/lib/utils/apiClient'
 
 /**
  * 質問詳細を取得する
  */
 export const fetchQuestion = async (id: string): Promise<Question> => {
-  const res = await fetch(`${baseUrl}/api/questions/${id}/`, {
-    credentials: 'include',
-  })
-  if (!res.ok) throw new Error('FETCH_QUESTION_FAILED')
-  return res.json()
+  try {
+    const { data } = await apiClient(`/api/questions/${id}/`)
+    return data
+  } catch (error: unknown) {
+    console.error('FETCH_QUESTION_FAILED', error)
+    throw error
+  }
 }
 
 /**
@@ -21,12 +21,14 @@ export const updateResolveStatus = async (
   id: string,
   isResolved: boolean,
 ): Promise<Question> => {
-  const res = await fetch(`${baseUrl}/api/questions/${id}/resolve/`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
-    body: JSON.stringify({ is_resolved: isResolved }),
-  })
-  if (!res.ok) throw new Error('UPDATE_RESOLVE_FAILED')
-  return res.json()
+  try {
+    const { data } = await apiClient(`/api/questions/${id}/resolve/`, {
+      method: 'PATCH',
+      body: JSON.stringify({ is_resolved: isResolved }),
+    })
+    return data
+  } catch (error: unknown) {
+    console.error('UPDATE_RESOLVE_FAILED', error)
+    throw error
+  }
 }

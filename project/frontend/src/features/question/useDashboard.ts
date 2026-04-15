@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react'
-import { getBaseUrl } from '@/lib/utils/api'
 import { Question } from '@/types/question'
-
-const baseUrl = getBaseUrl()
+import { apiClient } from '@/lib/utils/apiClient'
 
 export interface DashboardQuestion extends Question {
   title: string
@@ -50,21 +48,12 @@ export const useDashboard = () => {
       try {
         setIsLoading(true)
 
-        const res = await fetch(`${baseUrl}/api/dashboard/summary/`, {
-          credentials: 'include',
-        })
+        const { data: result } = await apiClient('/api/dashboard/summary/')
 
-        if (!res.ok) {
-          const errorData = await res.json().catch(() => ({}))
-          console.error('Dashboard error:', errorData)
-          throw new Error('FETCH_DASHBOARD_FAILED')
-        }
-
-        // 2. レスポンスを定義した型で受け取る
-        const result: DashboardResponse = await res.json()
         setData(result)
       } catch (err: unknown) {
-        // 3. エラー時も unknown として扱い、安全にメッセージを取り出す
+        // 2. apiClient 内で投げられたエラーをキャッチ
+        console.error('Dashboard fetch error:', err)
         if (err instanceof Error) {
           setError(err.message)
         } else {

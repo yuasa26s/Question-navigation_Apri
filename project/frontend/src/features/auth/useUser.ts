@@ -1,36 +1,34 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { getBaseUrl } from '@/lib/utils/api'
+import { apiClient } from '@/lib/utils/apiClient'
 
 export const useUser = () => {
   const [userEmail, setUserEmail] = useState<string>('')
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false)
 
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const baseUrl = getBaseUrl()
-        const response = await fetch(`${baseUrl}/api/auth/me/`, {
-          credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        })
+        const { data } = await apiClient('/api/auth/me/')
 
-        if (response.ok) {
-          const data = await response.json()
-          setUserEmail(data.email)
-        } else if (response.status === 401) {
-          console.warn('認証されていません（未ログイン）')
+        if (data && typeof data === 'object' && 'email' in data) {
+          setUserEmail(String(data.email))
+          setIsLoggedIn(true)
         }
-      } catch (error) {
-        console.error('User fetch error:', error)
+      } catch (error: unknown) {
+        if (error instanceof Error) {
+          if (error.message.includes('401')) {
+            setIsLoggedIn(false)
+          } else {
+            console.error('User fetch error:', error.message)
+          }
+        }
       }
     }
     fetchUser()
   }, [])
 
-  // ヘッダー表示用に加工した名前を返す
   const rawName = userEmail?.split('@')[0] || ''
   const displayName = rawName.includes('.')
     ? rawName.replace('.', ' ')
@@ -39,5 +37,6 @@ export const useUser = () => {
   return {
     userEmail,
     displayName,
+    isLoggedIn,
   }
 }

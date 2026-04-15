@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { getBaseUrl } from '@/lib/utils/api'
 import { Question } from '@/types/question'
+import { apiClient } from '@/lib/utils/apiClient'
 
 export default function DebugPage() {
   const [question, setQuestion] = useState<Question | null>(null)
@@ -11,14 +11,11 @@ export default function DebugPage() {
   useEffect(() => {
     const fetchLatest = async () => {
       try {
-        const baseUrl = getBaseUrl()
-        const res = await fetch(`${baseUrl}/api/questions/`, {
-          credentials: 'include',
-        })
-        if (!res.ok) throw new Error(`HTTP Error: ${res.status}`)
-        const data = await res.json()
+        const { data } = await apiClient('/api/questions/')
+
         setQuestion(data.length > 0 ? data[0] : null)
       } catch (e: unknown) {
+        console.error('Debug Fetch Error:', e)
         if (e instanceof Error) {
           setError(e.message)
         } else {

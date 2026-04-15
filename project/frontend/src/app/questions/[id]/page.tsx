@@ -5,10 +5,10 @@ import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import ActionButton from '@/features/question/components/flow/ActionButton'
 import Header from '@/features/question/components/flow/Header'
-import { getBaseUrl } from '@/lib/utils/api'
 import { Question } from '@/types/question'
 import { useQuestionResolve } from '@/features/question/useQuestionResolve'
 import ToneSelector from '@/features/question/components/flow/ToneSelector'
+import { apiClient } from '@/lib/utils/apiClient'
 
 export default function QuestionPage() {
   const params = useParams()
@@ -22,24 +22,18 @@ export default function QuestionPage() {
   const handleToneChange = async (tone: string) => {
     setIsRefining(true)
     try {
-      const baseUrl = getBaseUrl()
-
-      // 1. 文体変更の依頼を出す (Celeryタスクを起動)
-      const res = await fetch(
-        `${baseUrl}/api/questions/${questionId}/refine/`,
+      // 1. 分割代入で data と status を受け取る
+      const { data, status } = await apiClient(
+        `/api/questions/${questionId}/refine/`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ tone: tone }),
-          credentials: 'include',
+          body: JSON.stringify({ tone }),
         },
       )
 
-      if (!res.ok) throw new Error('Regenerate request failed')
-
-      // 2. ポーリング処理：バックエンドの STATUS_CHOICES に基づいて判定
+      // 2. ポーリング処理：data を引数に取る
       let pollCount = 0
-      const maxPolls = 20 // 3秒間隔 × 20回 = 最大60秒（Celeryのリトライ待ち時間も考慮）
+      const maxPolls = 20
 
       const poll = async () => {
         if (pollCount >= maxPolls) {
@@ -49,29 +43,25 @@ export default function QuestionPage() {
         }
 
         try {
-          const checkRes = await fetch(
-            `${baseUrl}/api/questions/${questionId}/`,
-            {
-              credentials: 'include',
-            },
+          const { data: pollData }: { data: Question } = await apiClient(
+            `/api/questions/${questionId}/`,
           )
-          const data: Question = await checkRes.json()
 
-          // バックエンドのステータスに応じた分岐
-          switch (data.status) {
-            case 'completed': // "成功"
-              setQuestion(data)
+          switch (pollData.status) {
+            case 'completed':
+              setQuestion(pollData)
               setIsRefining(false)
               break
-            case 'failed': // "失敗"
-              console.error('Backend generation failed:', data.error_message)
+            case 'failed':
+              console.error(
+                'Backend generation failed:',
+                pollData.error_message,
+              )
               setIsRefining(false)
               break
-            case 'processing': // "生成中"
-            case 'draft': // "入力済" (念のため)
             default:
               pollCount++
-              setTimeout(poll, 3000) // 3秒後に再試行
+              setTimeout(poll, 3000)
               break
           }
         } catch (pollErr) {
@@ -80,13 +70,12 @@ export default function QuestionPage() {
         }
       }
 
-      // 202 Accepted を受け取ったらポーリング開始
-      if (res.status === 202) {
+      // 3. apiClient が返した status で判定
+      if (status === 202) {
         poll()
       } else {
-        // 即時返ってきた場合（バックエンドの仕様変更への備え）
-        const newData = await res.json()
-        setQuestion(newData)
+        // 即時返ってきた場合
+        setQuestion(data)
         setIsRefining(false)
       }
     } catch (err) {
@@ -96,15 +85,12 @@ export default function QuestionPage() {
   }
 
   useEffect(() => {
-    const fetchQuestion = async () => {
+    const fetchInitialData = async () => {
+      if (!questionId) return
       try {
-        const baseUrl = getBaseUrl()
-        const res = await fetch(`${baseUrl}/api/questions/${questionId}/`, {
-          credentials: 'include',
-        })
-        if (!res.ok) throw new Error('FETCH_ERROR')
-
-        const data: Question = await res.json()
+        const { data }: { data: Question } = await apiClient(
+          `/api/questions/${questionId}/`,
+        )
         setQuestion(data)
       } catch (err) {
         console.error('Failed to fetch question:', err)
@@ -112,8 +98,7 @@ export default function QuestionPage() {
         setIsLoading(false)
       }
     }
-
-    if (questionId) fetchQuestion()
+    fetchInitialData()
   }, [questionId])
 
   if (isLoading)
