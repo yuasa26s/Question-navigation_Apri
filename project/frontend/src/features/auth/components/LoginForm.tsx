@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { login, fetchMe } from '../authApi'
+import { login, logout } from '../authApi'
 
 // メールアドレスの形式チェック用
 const isValidEmail = (email: string) => {
@@ -39,26 +39,20 @@ export default function LoginForm() {
     setIsLoading(true)
 
     try {
-      // 1. ログイン実行 (内部でCSRF取得も行われる)
-      await login(email, password)
+      // ログイン実行 (内部でCSRF取得も行われる)
+      const data = await login(email, password)
+      const role = data.role
+      const orgName = data.organization_name
 
-      // 2. 疎通確認：自分の情報を取ってみる
-      const userData = await fetchMe()
-      // --- ガード: 組織が存在するかチェック ---
-      const organization = userData?.profile?.organization
-
-      if (!organization) {
+      if (!orgName) {
+        await logout()
         setError(
           '所属組織が登録されていません。管理者に情報の確認を依頼してください。',
         )
-        setIsLoading(false)
-        // ログアウトボタン実装時にクッキーを消去する処理追加
         return
       }
 
-      const role = userData?.profile?.role
-
-      // 3. ロールに応じて遷移先を切り替える
+      // ロールに応じて遷移先を切り替える
       if (role === 'admin') {
         router.push('/admin/dashboard')
       } else if (role === 'member') {

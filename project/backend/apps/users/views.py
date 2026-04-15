@@ -85,7 +85,16 @@ def login_view(request):
     # --- トークン生成 ---
     refresh = RefreshToken.for_user(user)
 
-    response = JsonResponse({"detail": "Successfully logged in."}, status=200)
+    response = JsonResponse(
+        {
+            "detail": "Successfully logged in.",
+            "id": user.id,
+            "email": user.email,
+            "role": user.profile.role,
+            "organization_name": user.profile.organization.name,
+        },
+        status=200,
+    )
 
     # 共通関数でクッキーをセット（DRY原則の適用）
     set_auth_cookie(response, refresh.access_token, is_refresh=False)
