@@ -44,14 +44,13 @@ export default function PersonalDashboard() {
           actionStats={data.action_stats} 
         />
         <ActionHistoryList 
-          summary={data.stats.next_action} 
           recentDoneActions={data.recent_done_actions} 
         />
         </div>
 
         {/* 右側：最近の質問テーブル */}
-        <div className="bg-white rounded-lg border p-4 shadow-sm">
-        <h2 className="text-sm font-bold mb-4">最近の質問生成</h2>
+        <div className="bg-white rounded-lg border border-gray-100 p-4 shadow-sm">
+        <h2 className="text-sm font-bold mb-4 text-gray-700">最近の質問生成</h2>
         <RecentQuestionsTable questions={data.recent_questions} />
         </div>
 

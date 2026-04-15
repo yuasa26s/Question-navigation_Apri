@@ -13,14 +13,13 @@ export default function DashboardPage() {
         {/* 1. ヘッダーエリア */}
         <div className="mx-auto w-full max-w-[1000px]">
           <Header title="個人ダッシュボード" />
-        </div>
+        
 
         {/* 2. ログアウトボタン */}
-        <div className="origin-top-right mb-4">
+        <div className="flex justify-end mb-2 mt-2">
           <LogoutButton />
         </div>
         
-        <div className="flex flex-col items-center">
         {/* 3. アクションエリア（整理カードと検索パネル） */}
         <div className="flex items-start gap-4 h-[120px] mb-2"> 
           <div className="origin-top-left scale-75">
@@ -30,7 +29,7 @@ export default function DashboardPage() {
               href="/questions/type"
             />
           </div>
-          <div className="origin-top-left scale-[0.70] -ml-4">
+          <div className="origin-top-left scale-[0.70] -ml-10">
             <SearchPanel />
           </div>
         </div>

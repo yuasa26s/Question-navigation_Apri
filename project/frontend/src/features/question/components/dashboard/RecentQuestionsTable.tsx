@@ -1,13 +1,8 @@
-type Question = {
-  id: string;
-  title: string;
-  date: string;
-  is_resolved: boolean;
-};
+import { DashboardQuestion } from '@/features/question/useDashboard'
 
-type Props = {
-  questions: Question[];
-};
+interface Props {
+  questions: DashboardQuestion[];
+}
 
 export default function RecentQuestionsTable({ questions }: Props) {
   return (
