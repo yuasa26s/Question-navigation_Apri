@@ -1,42 +1,42 @@
 import { useState, useEffect } from 'react'
 import { getBaseUrl } from '@/lib/utils/api'
-import { Question } from '@/types/question' 
+import { Question } from '@/types/question'
 
 const baseUrl = getBaseUrl()
 
 export interface DashboardQuestion extends Question {
-  title: string;
-  date: string;
+  title: string
+  date: string
 }
 
 interface DistributionData {
-  key: string;
-  label: string;
-  count: number;
-  trend: string;
+  key: string
+  label: string
+  count: number
+  trend: string
 }
 
 interface ActionStat {
-  key: string;
-  label: string;
-  percent: number;
+  key: string
+  label: string
+  percent: number
 }
 
 interface DashboardStats {
-  total_questions: number;
-  block_timing: string;
-  block_rate: string;
-  block_point: string;
-  next_action: string;
-  unresolved_count?: number;
+  total_questions: number
+  block_timing: string
+  block_rate: string
+  block_point: string
+  next_action: string
+  unresolved_count?: number
 }
 
 interface DashboardResponse {
-  stats: DashboardStats;
-  recent_questions: DashboardQuestion[];
-  recent_done_actions: string[];
-  distribution: DistributionData[]; 
-  action_stats: ActionStat[];
+  stats: DashboardStats
+  recent_questions: DashboardQuestion[]
+  recent_done_actions: string[]
+  distribution: DistributionData[]
+  action_stats: ActionStat[]
 }
 
 export const useDashboard = () => {
@@ -49,9 +49,9 @@ export const useDashboard = () => {
     const fetchDashboardData = async () => {
       try {
         setIsLoading(true)
-        
+
         const res = await fetch(`${baseUrl}/api/dashboard/summary/`, {
-          credentials: 'include', 
+          credentials: 'include',
         })
 
         if (!res.ok) {

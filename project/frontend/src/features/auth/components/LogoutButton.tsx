@@ -1,4 +1,4 @@
-"use client";
+'use client'
 
 import ActionButton from '@/features/question/components/flow/ActionButton'
 
@@ -8,8 +8,8 @@ export const LogoutButton = () => {
       <ActionButton
         label="ログアウト"
         href="/login"
-        className="bg-gray-200 text-gray-600 px-4 py-1 hover:bg-gray-300 transition"
+        className="bg-gray-200 px-4 py-1 text-gray-600 transition hover:bg-gray-300"
       />
     </div>
-  );
-};
+  )
+}

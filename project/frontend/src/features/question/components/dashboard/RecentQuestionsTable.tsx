@@ -1,7 +1,7 @@
 import { DashboardQuestion } from '@/features/question/useDashboard'
 
 interface Props {
-  questions: DashboardQuestion[];
+  questions: DashboardQuestion[]
 }
 
 export default function RecentQuestionsTable({ questions }: Props) {
@@ -18,7 +18,10 @@ export default function RecentQuestionsTable({ questions }: Props) {
         />
         <div className="flex gap-1">
           {['フィルター', '⊞', '📅'].map((icon) => (
-            <button key={icon} className="rounded border border-gray-200 px-2 py-1 text-xs text-gray-500 hover:bg-gray-50">
+            <button
+              key={icon}
+              className="rounded border border-gray-200 px-2 py-1 text-xs text-gray-500 hover:bg-gray-50"
+            >
               {icon}
             </button>
           ))}
@@ -31,7 +34,7 @@ export default function RecentQuestionsTable({ questions }: Props) {
           <thead>
             <tr className="border-b text-gray-500">
               <th className="py-2 text-left font-medium">質問ID</th>
-              <th className="py-2 text-left font-medium">タイトル</th>
+              <th className="py-2 text-left font-medium">相談内容の抜粋</th>
               <th className="py-2 text-right font-medium">日付</th>
               <th className="py-2 text-right font-medium">解決</th>
             </tr>
@@ -39,13 +42,16 @@ export default function RecentQuestionsTable({ questions }: Props) {
           <tbody>
             {questions.length > 0 ? (
               questions.map((q) => (
-                <tr key={q.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                  <td className="py-3 text-gray-400 font-mono text-xs">
+                <tr
+                  key={q.id}
+                  className="border-b border-gray-50 transition-colors hover:bg-gray-50"
+                >
+                  <td className="py-3 font-mono text-xs text-gray-400">
                     {q.id?.split('-')[0] || q.id?.slice(0, 8)}
                   </td>
                   <td className="py-3 text-gray-700">{q.title}</td>
                   <td className="py-3 text-right text-gray-400">{q.date}</td>
-                  <td className="py-3 text-right text-green-500 font-bold">
+                  <td className="py-3 text-right font-bold text-green-500">
                     {q.is_resolved ? '✓' : ''}
                   </td>
                 </tr>
@@ -61,5 +67,5 @@ export default function RecentQuestionsTable({ questions }: Props) {
         </table>
       </div>
     </div>
-  );
+  )
 }

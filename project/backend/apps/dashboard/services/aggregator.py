@@ -56,6 +56,50 @@ class DashboardAggregator:
             percent = round((count / total_qs * 100)) if total_qs > 0 else 0
             action_stats.append({"key": key, "label": label, "percent": percent})
 
+        # --- [詰まりタイプの割合計算] ---
+        # フロントエンドに渡すためのラベルマッピング
+        TYPE_LABELS = {
+            "terminology": "専門用語の定着",
+            "procedure": "手順のシミュレーション",
+            "error": "手順のシミュレーション",
+            "prerequisite": "周辺知識の確認",
+            "understanding": "状況の見える化",
+            "unclassified": "状況の見える化",
+        }
+
+        # 1. ラベルごとに数値を合算するための辞書を用意
+        summary_map = {}
+
+        for item in type_counts:
+            p_type = item["problem_type"]
+            count = item["count"]
+            label = TYPE_LABELS.get(p_type, "その他")
+
+            if label not in summary_map:
+                summary_map[label] = {"count": 0, "keys": []}
+
+            summary_map[label]["count"] += count
+            summary_map[label]["keys"].append(p_type)  # 元のkeyも一応保持
+
+        # 2. フロントエンド用のリストに変換
+        distribution_data = []
+        for label, data in summary_map.items():
+            count = data["count"]
+            percent = round((count / total_qs * 100)) if total_qs > 0 else 0
+
+            distribution_data.append(
+                {
+                    "key": "|".join(data["keys"]),  # 重複を避けるためのユニークキー
+                    "label": label,
+                    "count": count,
+                    "percent": percent,
+                    "trend": "↑" if percent > 20 else "→",
+                }
+            )
+
+        # 3. 件数が多い順に並び替え
+        distribution_data = sorted(distribution_data, key=lambda x: x["count"], reverse=True)
+
         return {
             "stats": {
                 "total_questions": total_qs,
@@ -64,9 +108,9 @@ class DashboardAggregator:
                 "block_point": top_point,
                 "next_action": next_action,
             },
-            "recent_done_actions": recent_done_actions,  # 左下ActionHistoryList用
-            "action_stats": action_stats,  # 円グラフ用
-            "distribution": [],
+            "recent_done_actions": recent_done_actions,
+            "action_stats": action_stats,
+            "distribution": distribution_data,
             "recent_questions": DashboardAggregator.get_recent_questions(user),
         }
 
