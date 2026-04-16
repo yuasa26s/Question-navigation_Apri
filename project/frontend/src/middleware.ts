@@ -64,7 +64,23 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
-  // 4. RBAC（管理者ページ）
+  // 4. RBAC（個人ダッシュボード: member のみ）
+  if (pathname.startsWith('/questions/dashboard')) {
+    try {
+      const payload = jose.decodeJwt(accessToken!)
+      const role = payload.role as string
+
+      if (role !== 'member') {
+        return NextResponse.redirect(new URL('/404', request.url))
+      }
+    } catch {
+      const res = NextResponse.redirect(new URL('/login', request.url))
+      res.cookies.delete('access_token')
+      return res
+    }
+  }
+
+  // 5. RBAC（管理者ページ）
   if (pathname.startsWith('/admin') || pathname.startsWith('/payments')) {
     try {
       const payload = jose.decodeJwt(accessToken!)
