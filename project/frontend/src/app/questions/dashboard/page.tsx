@@ -19,15 +19,15 @@ export default function DashboardPage() {
         </div>
 
         {/* 3. アクションエリア（整理カードと検索パネル） */}
-        <div className="mb-2 flex h-[120px] items-start gap-4">
-          <div className="origin-top-left scale-75">
+        <div className="mb-8 flex flex-col items-center gap-4 md:flex-row">
+          <div className="w-[300px] flex-shrink-0">
             <MenuCard
               title="困っていることを整理する"
               description="今の状況を言語化して、質問や検索につなげます"
               href="/questions/type"
             />
           </div>
-          <div className="-ml-10 origin-top-left scale-[0.70]">
+          <div className="w-[320px]">
             <SearchPanel />
           </div>
         </div>

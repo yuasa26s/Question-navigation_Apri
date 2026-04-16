@@ -61,24 +61,3 @@ export async function logout() {
     throw error
   }
 }
-
-/**
- * 5. ログアウトせずにログイン画面から再度入ろうとした場合に備える
- */
-export const forceLogoutAndClearCookies = async () => {
-  try {
-    const baseUrl = getBaseUrl()
-    await fetch(`$${baseUrl}/api/auth/logout/`, {
-      method: 'POST',
-      credentials: 'include',
-    })
-  } finally {
-    // フロントエンド側でCookieを上書きして消す
-    document.cookie =
-      'access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;'
-    document.cookie =
-      'refresh_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;'
-    document.cookie =
-      'csrftoken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;'
-  }
-}

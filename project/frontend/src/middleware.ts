@@ -9,12 +9,38 @@ export async function middleware(request: NextRequest) {
   const refreshToken = request.cookies.get('refresh_token')?.value
   const csrfToken = request.cookies.get('csrftoken')?.value
 
-  // 1. 完全未認証 → /login
+  // --- 1. /login は特別扱い（ログイン済みならスキップ） ---
+  if (pathname === '/login') {
+    if (accessToken) {
+      try {
+        const payload = jose.decodeJwt(accessToken)
+        const role = payload.role
+
+        if (role === 'admin') {
+          return NextResponse.redirect(new URL('/admin/dashboard', request.url))
+        }
+        if (role === 'member') {
+          return NextResponse.redirect(new URL('/home', request.url))
+        }
+      } catch {
+        // 壊れたトークン → Cookie 削除してログイン画面へ
+        const res = NextResponse.next()
+        res.cookies.delete('access_token')
+        res.cookies.delete('refresh_token')
+        return res
+      }
+    }
+
+    // 未ログインならそのまま /login を表示
+    return NextResponse.next()
+  }
+
+  // --- 2. 完全未認証 → /login ---
   if (!accessToken && !refreshToken) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
-  // 2. Access Token の期限チェック
+  // --- 3. Access Token の期限チェック ---
   let isAccessExpired = false
 
   if (accessToken) {
@@ -32,7 +58,7 @@ export async function middleware(request: NextRequest) {
     isAccessExpired = true
   }
 
-  // 3. サイレントリフレッシュ
+  // --- 4. サイレントリフレッシュ ---
   if (isAccessExpired && refreshToken) {
     try {
       const refreshRes = await fetch(
@@ -64,7 +90,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
-  // 4. RBAC（個人ダッシュボード: member のみ）
+  // --- 5. RBAC（個人ダッシュボード: member のみ） ---
   if (pathname.startsWith('/questions/dashboard')) {
     try {
       const payload = jose.decodeJwt(accessToken!)
@@ -80,7 +106,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // 5. RBAC（管理者ページ）
+  // --- 6. RBAC（管理者ページ） ---
   if (pathname.startsWith('/admin') || pathname.startsWith('/payments')) {
     try {
       const payload = jose.decodeJwt(accessToken!)
@@ -100,7 +126,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico|images|.*\\..*|login).*)',
-  ],
+  matcher: ['/((?!api|_next|favicon.ico).*)'],
 }

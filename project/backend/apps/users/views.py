@@ -85,6 +85,9 @@ def login_view(request):
     # --- トークン生成 ---
     refresh = RefreshToken.for_user(user)
 
+    refresh["role"] = user.profile.role  # リフレッシュトークンにも入れる場合
+    refresh.access_token["role"] = user.profile.role  # アクセストークンに role を注入
+
     response = JsonResponse(
         {
             "detail": "Successfully logged in.",
