@@ -72,7 +72,7 @@ export default function LoginForm() {
         // メッセージの内容からユーザーへの表示を分岐（デバッグ情報も兼ねる）
         if (msg.includes('NetworkError') || msg.includes('Failed to fetch')) {
           setError('ネットワークに接続できません。通信環境を確認してください。')
-        } else if (msg.includes('401') || msg === 'Invalid credentials') {
+        } else if (msg.includes('Invalid credentials') || msg.includes('401')) {
           setError('メールアドレスまたはパスワードが正しくありません。')
         } else if (msg.includes('CSRF')) {
           setError(
