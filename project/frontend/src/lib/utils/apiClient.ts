@@ -33,11 +33,17 @@ export async function apiClient(endpoint: string, options: RequestInit = {}) {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}))
+
+    if (response.status === 401) {
+      throw new Error(errorData.detail || '401 Unauthorized')
+    }
+
     throw new Error(errorData.detail || `API Error: ${response.status}`)
   }
 
+  const data = await response.json()
   return {
-    data: await response.json(),
+    data,
     status: response.status,
   }
 }

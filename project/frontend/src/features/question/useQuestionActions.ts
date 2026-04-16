@@ -35,9 +35,20 @@ export const useQuestionActions = () => {
       }
 
       // --- ステップ2: 生成開始 ---
-      await apiClient(`/api/questions/${questionId}/generate/`, {
-        method: 'POST',
-      })
+      try {
+        await apiClient(`/api/questions/${questionId}/generate/`, {
+          method: 'POST',
+        })
+      } catch (error: unknown) {
+        // バックエンドからエラー詳細が取れる場合の処理
+        if (error instanceof Error) {
+          if (error.message === 'no_relevant_docs') {
+            throw new Error('NO_RELEVANT_DOCS')
+          }
+        }
+        // それ以外のエラー、または詳細が不明な場合は一律で GEN_FAILED
+        throw new Error('GEN_FAILED')
+      }
 
       // --- ステップ3: 成功時 ---
       clearTimeout(timeoutId)
