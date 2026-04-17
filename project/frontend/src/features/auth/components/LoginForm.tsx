@@ -68,6 +68,13 @@ export default function LoginForm() {
           setError('ネットワークに接続できません。通信環境を確認してください。')
         } else if (msg.includes('Invalid credentials') || msg.includes('401')) {
           setError('メールアドレスまたはパスワードが正しくありません。')
+        } else if (
+          msg.includes('configuration is incomplete') ||
+          msg.includes('400')
+        ) {
+          setError(
+            'アカウントの設定が不完全です。管理者に問い合わせてください。',
+          )
         } else if (msg.includes('CSRF')) {
           setError(
             'セキュリティ認証に失敗しました。ページを再読み込みしてください。',
