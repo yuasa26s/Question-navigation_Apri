@@ -34,9 +34,16 @@ class DashboardAggregator:
         latest_questions = user_qs.order_by("-created_at")[:3]
         recent_done_actions = []
         for q in latest_questions:
-            # "試行:マニュアルを読んだ / @@manual@@" などの文字列から日本語部分を抽出
-            if "試行:" in q.tried:
-                action_text = q.tried.split("試行:")[1].split(" /")[0]
+            if not q.tried:
+                continue
+
+            action_text = None
+            parts = q.tried.split("試行:")
+
+            if len(parts) > 1:
+                action_text = parts[1].split(" /")[0].strip()
+
+            if action_text:
                 recent_done_actions.append(action_text)
 
         if not recent_done_actions:

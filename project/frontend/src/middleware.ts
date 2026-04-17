@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import * as jose from 'jose'
+import { getBaseUrl } from '@/lib/utils/api'
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -60,17 +61,15 @@ export async function middleware(request: NextRequest) {
 
   // --- 4. サイレントリフレッシュ ---
   if (isAccessExpired && refreshToken) {
+    const baseUrl = getBaseUrl()
     try {
-      const refreshRes = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/auth/refresh/`,
-        {
-          method: 'POST',
-          credentials: 'include',
-          headers: {
-            'X-CSRFToken': csrfToken || '',
-          },
+      const refreshRes = await fetch(`${baseUrl}/api/auth/refresh/`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'X-CSRFToken': csrfToken || '',
         },
-      )
+      })
 
       if (refreshRes.ok) {
         const response = NextResponse.next()
@@ -126,5 +125,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!api|_next|favicon.ico).*)'],
+  matcher: [
+    '/((?!api|_next/static|_next/image|favicon.ico|debug|images|.*\\..*).*)',
+  ],
 }

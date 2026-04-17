@@ -62,7 +62,8 @@ export default function LoginForm() {
       if (err instanceof Error) {
         const msg = err.message
 
-        // メッセージの内容からユーザーへの表示を分岐（デバッグ情報も兼ねる）
+        console.error('Login error detail:', err)
+
         if (msg.includes('NetworkError') || msg.includes('Failed to fetch')) {
           setError('ネットワークに接続できません。通信環境を確認してください。')
         } else if (msg.includes('Invalid credentials') || msg.includes('401')) {
@@ -72,7 +73,9 @@ export default function LoginForm() {
             'セキュリティ認証に失敗しました。ページを再読み込みしてください。',
           )
         } else {
-          setError(`予期せぬエラーが発生しました: ${msg}`)
+          setError(
+            `予期せぬエラーが発生しました。しばらく時間を置いてからお試しください。`,
+          )
         }
       } else {
         setError('予期せぬエラーが発生しました。')

@@ -1,5 +1,6 @@
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
+from django.core.exceptions import ObjectDoesNotExist
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from drf_yasg import openapi
@@ -82,19 +83,26 @@ def login_view(request):
     if user is None:
         return JsonResponse({"detail": "Invalid credentials"}, status=401)
 
+    try:
+        role = user.profile.role
+        org_name = user.profile.organization.name if user.profile.organization else ""
+    except (ObjectDoesNotExist, AttributeError):
+        role = "member"  # プロファイルがない場合のフォールバック
+        org_name = ""
+
     # --- トークン生成 ---
     refresh = RefreshToken.for_user(user)
 
-    refresh["role"] = user.profile.role  # リフレッシュトークンにも入れる場合
-    refresh.access_token["role"] = user.profile.role  # アクセストークンに role を注入
+    refresh["role"] = role  # リフレッシュトークンにも入れる場合
+    refresh.access_token["role"] = role  # アクセストークンに role を注入
 
     response = JsonResponse(
         {
             "detail": "Successfully logged in.",
             "id": user.id,
             "email": user.email,
-            "role": user.profile.role,
-            "organization_name": user.profile.organization.name,
+            "role": role,
+            "organization_name": org_name,
         },
         status=200,
     )
