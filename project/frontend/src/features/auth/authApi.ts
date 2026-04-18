@@ -19,19 +19,28 @@ export async function fetchCsrfToken(): Promise<string> {
 
 /**
  * 2. ログイン実行
- * CSRF取得とヘッダー付与は apiClient が自動で行います
  */
 export async function login(email: string, password: string) {
-  try {
-    const { data } = await apiClient('/api/auth/login/', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    })
-    return data
-  } catch (error: unknown) {
-    console.error('Login failed:', error)
-    throw error
+  const baseUrl = getBaseUrl()
+
+  const csrfToken = await fetchCsrfToken()
+
+  const res = await fetch(`${baseUrl}/api/auth/login/`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': csrfToken,
+    },
+    body: JSON.stringify({ email, password }),
+  })
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}))
+    throw new Error(errorData.detail || 'ログインに失敗しました')
   }
+
+  return await res.json()
 }
 
 /**

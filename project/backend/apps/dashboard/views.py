@@ -1,9 +1,12 @@
+from datetime import date
+
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.questions.models import Question
 from apps.users.models import UserProfile
 
 from .services.aggregator import DashboardAggregator
@@ -17,18 +20,20 @@ class AdminDashboardAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        from datetime import date
+        profile, err = _get_profile_or_400(request.user)
+        if err:
+            return err
 
-        from apps.questions.models import Question
-
-        from .services.org_aggregator import OrgAggregator
-
-        profile = getattr(request.user, "profile", None)
-        organization = getattr(profile, "organization", None) if profile else None
-
-        if profile is None or organization is None:
+        if profile.role != "admin":
             return Response(
-                {"detail": "プロフィールまたは組織情報が取得できませんでした。"},
+                {"detail": "該当するリソースが見つかりません。"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        organization = getattr(profile, "organization", None)
+        if not organization:
+            return Response(
+                {"detail": "組織情報が取得できませんでした。"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -137,26 +142,4 @@ def recent_questions(request):
         )
 
     data = DashboardAggregator.get_recent_questions(request.user, limit=limit)
-    return Response(data, status=status.HTTP_200_OK)
-
-
-# ---------------------------------------------------------
-# 4. 管理者用既存API（移行用）
-# ---------------------------------------------------------
-@api_view(["GET"])
-@permission_classes([IsAuthenticated])
-def admin_dashboard(request):
-    """全体ダッシュボード: DB接続済みの既存ロジック"""
-    profile, err = _get_profile_or_400(request.user)
-    if err:
-        return err
-
-    if profile.role != "admin":
-        return Response(
-            {"detail": "該当するリソースが見つかりません。"},
-            status=status.HTTP_404_NOT_FOUND,
-        )
-
-    # 既存の集計ロジックを呼び出し
-    data = OrgAggregator.get_admin_stats(profile.organization)
     return Response(data, status=status.HTTP_200_OK)
