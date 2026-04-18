@@ -1,9 +1,12 @@
+from datetime import date
+
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.questions.models import Question
 from apps.users.models import UserProfile
 
 from .services.aggregator import DashboardAggregator
@@ -14,27 +17,27 @@ from .services.org_aggregator import OrgAggregator
 # 1. 全体ダッシュボード (管理画面用)
 # ---------------------------------------------------------
 class AdminDashboardAPIView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        from datetime import date
+        profile, err = _get_profile_or_400(request.user)
+        if err:
+            return err
 
-        from apps.questions.models import Question
+        if profile.role != "admin":
+            return Response(
+                {"detail": "該当するリソースが見つかりません。"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
 
-        from .services.org_aggregator import OrgAggregator
+        organization = getattr(profile, "organization", None)
+        if not organization:
+            return Response(
+                {"detail": "組織情報が取得できませんでした。"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
-        # 認証済みなら組織で絞り込む、未認証なら全件（開発用）
-        if request.user.is_authenticated:
-            profile = getattr(request.user, "profile", None)
-            organization = getattr(profile, "organization", None) if profile else None
-            if profile is None or organization is None:
-                return Response(
-                    {"detail": "プロフィールまたは組織情報が取得できませんでした。"},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-            qs = Question.objects.filter(organization=organization)
-        else:
-            qs = Question.objects.all()
+        qs = Question.objects.filter(organization=organization)
 
         # 集計
         block = OrgAggregator._block_analysis(qs)
@@ -49,7 +52,11 @@ class AdminDashboardAPIView(APIView):
         summary_cards = [
             {"title": "総質問数", "value": str(total), "sub": f"今月 {this_month}件"},
             {"title": "平均詰まり時期", "value": "入社2週目", "sub": "データより算出"},
-            {"title": "注力すべき改善策", "value": OrgAggregator._suggest_improvement_title(qs), "sub": "詰まり上位タイプより"},
+            {
+                "title": "注力すべき改善策",
+                "value": OrgAggregator._suggest_improvement_title(qs),
+                "sub": "詰まり上位タイプより",
+            },
             {"title": "当月生成数", "value": str(this_month), "sub": f"総計 {total}件"},
         ]
 
@@ -73,6 +80,8 @@ class AdminDashboardAPIView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
+
 # ---------------------------------------------------------
 # 2. 共通ユーティリティ
 # ---------------------------------------------------------
@@ -131,28 +140,6 @@ def recent_questions(request):
             {"detail": "limitは整数で指定してください。"},
             status=status.HTTP_400_BAD_REQUEST,
         )
-    
+
     data = DashboardAggregator.get_recent_questions(request.user, limit=limit)
-    return Response(data, status=status.HTTP_200_OK)
-
-
-# ---------------------------------------------------------
-# 4. 管理者用既存API（移行用）
-# ---------------------------------------------------------
-@api_view(["GET"])
-@permission_classes([IsAuthenticated])
-def admin_dashboard(request):
-    """全体ダッシュボード: DB接続済みの既存ロジック"""
-    profile, err = _get_profile_or_400(request.user)
-    if err:
-        return err
-
-    if profile.role != "admin":
-        return Response(
-            {"detail": "該当するリソースが見つかりません。"},
-            status=status.HTTP_404_NOT_FOUND,
-        )
-
-    # 既存の集計ロジックを呼び出し
-    data = OrgAggregator.get_admin_stats(profile.organization)
     return Response(data, status=status.HTTP_200_OK)

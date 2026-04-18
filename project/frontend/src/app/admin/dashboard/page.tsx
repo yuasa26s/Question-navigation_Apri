@@ -1,4 +1,4 @@
-'use client' // APIを叩く(useEffectを使う)場合はこれが必要
+'use client'
 
 import { useState, useEffect } from 'react'
 import DashboardBarChart from '@/features/admin/components/DashboardBarChart'
@@ -8,8 +8,33 @@ import {
   stuckTypeRows as mockStuck,
   userRows as mockUsers,
   barChartData as mockBar,
-  lineChartData as mockLine,
 } from '@/features/admin/mockDashboardData'
+import { apiClient } from '@/lib/utils/apiClient'
+
+interface AdminDashboardResponse {
+  summary_cards: { title: string; value: string; sub: string }[]
+  stuck_type_rows: { label: string; count: number; change: string }[]
+  chart_data: { weekly_labels: string[]; weekly_counts: number[] }
+  manual_proposals: string[]
+}
+
+type UserRow = {
+  name: string
+  role: string
+  status: string
+}
+
+type SummaryCardData = {
+  title: string
+  value: string
+  sub: string
+}
+
+type StuckTypeRow = {
+  label: string
+  count: number
+  change: string
+}
 
 type SummaryCardProps = {
   title: string
@@ -55,30 +80,26 @@ function SimplePieChart() {
 }
 
 export default function DashboardPage() {
-  const [data, setData] = useState<any>(null)
+  const [data, setData] = useState<AdminDashboardResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    fetch('http://localhost:8000/api/dashboard/admin/')
-      .then((res) => res.json())
-      .then((resData) => {
+    const loadData = async () => {
+      try {
+        setIsLoading(true)
+        const { data: resData } = await apiClient('/api/dashboard/admin/')
         setData(resData)
-        setIsLoading(false)
-      })
-      .catch((err) => {
+      } catch (err) {
         console.error('Fetch error:', err)
+      } finally {
         setIsLoading(false)
-      })
+      }
+    }
+    loadData()
   }, [])
 
   if (isLoading)
     return <div className="p-10 text-center">データを読み込み中...</div>
-
-  const displayData = data || {
-    summary_cards: mockSummary,
-    stuck_type_rows: mockStuck,
-    user_rows: mockUsers,
-  }
 
   const barChartData: { name: string; value: number }[] = data?.chart_data
     ? data.chart_data.weekly_labels.map((label: string, i: number) => ({
@@ -88,6 +109,9 @@ export default function DashboardPage() {
     : mockBar
 
   const lineChartData: { name: string; value: number }[] = barChartData
+
+  const displaySummary: SummaryCardData[] = data?.summary_cards ?? mockSummary
+  const displayStuckRows: StuckTypeRow[] = data?.stuck_type_rows ?? mockStuck
 
   return (
     <main className="min-h-screen bg-[#f5f5f5] px-6 py-8">
@@ -127,7 +151,7 @@ export default function DashboardPage() {
 
           {/* サマリーカード */}
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {displayData.summary_cards.map((card: any) => (
+            {displaySummary.map((card) => (
               <SummaryCard
                 key={card.title}
                 title={card.title}
@@ -153,7 +177,7 @@ export default function DashboardPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {displayData.stuck_type_rows.map((row: any) => (
+                    {displayStuckRows.map((row) => (
                       <tr key={row.label} className="border-t border-gray-100">
                         <td className="px-4 py-3 text-gray-700">{row.label}</td>
                         <td className="px-4 py-3 font-medium text-gray-900">
@@ -190,7 +214,7 @@ export default function DashboardPage() {
                 ユーザー別の詰まり傾向（UIのみ）
               </h2>
               <div className="space-y-4">
-                {mockUsers.map((user: any) => (
+                {mockUsers.map((user: UserRow) => (
                   <div
                     key={user.name}
                     className="border-b border-gray-100 pb-4 last:border-b-0"
