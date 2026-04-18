@@ -39,3 +39,5 @@ build/
 # --- Docker ---
 # コンテナ内のデータ永続化用ディレクトリがあれば除外
 postgres_data/
+cookies.txt
+cookies_member.txt
