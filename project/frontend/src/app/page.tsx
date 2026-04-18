@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Question } from '@/types/question'
 import { apiClient } from '@/lib/utils/apiClient'
@@ -78,6 +79,15 @@ export default function DebugPage() {
             <p>
               CREATED: {new Date(question.created_at).toLocaleString('ja-JP')}
             </p>
+          </div>
+          {/* 決済デバックリンク */}
+          <div className="fixed bottom-4 right-4 z-50">
+            <Link
+              href="/payments"
+              className="rounded-full bg-red-600 px-6 py-3 font-bold text-white shadow-xl hover:bg-red-700"
+            >
+              🔴 デモ用：決済画面へ
+            </Link>
           </div>
         </div>
       </div>
