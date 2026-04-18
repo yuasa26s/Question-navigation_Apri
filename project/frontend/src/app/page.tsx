@@ -1,53 +1,84 @@
-import { getQuestion } from '@features/question/api'
-export const revalidate = 0
+'use client'
 
-export default async function Home() {
-  // 固定値ではなく環境変数から読み込む
-  const questionId = process.env.NEXT_PUBLIC_SAMPLE_QUESTION_ID
+import { useEffect, useState } from 'react'
+import { Question } from '@/types/question'
+import { apiClient } from '@/lib/utils/apiClient'
 
-  // もし環境変数が設定されていなければエラーを表示するなどの処理
-  if (!questionId) {
-    return <div>.env に NEXT_PUBLIC_SAMPLE_QUESTION_ID を設定してください</div>
-  }
+export default function DebugPage() {
+  const [question, setQuestion] = useState<Question | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
-  // 1. データを保持する変数を定義
-  let question = null
+  useEffect(() => {
+    const fetchLatest = async () => {
+      try {
+        const { data } = await apiClient('/api/questions/')
 
-  try {
-    // 2. データ取得だけを try の中で実行
-    question = await getQuestion(questionId)
-  } catch {
-    // 3. エラー時はここでエラー用のJSXを返す（疎通確認用のため削除）
-    return (
-      <div className="p-8 text-red-500">
-        API接続エラー: データの取得に失敗しました。
-      </div>
-    )
-  }
+        setQuestion(data.length > 0 ? data[0] : null)
+      } catch (e: unknown) {
+        console.error('Debug Fetch Error:', e)
+        if (e instanceof Error) {
+          setError(e.message)
+        } else {
+          setError('予期せぬエラーが発生しました')
+        }
+      }
+    }
+    fetchLatest()
+  }, [])
 
-  // 4. 正常系：try/catch の外で JSX を return する
+  if (error) return <div className="p-8 text-red-500">Error: {error}</div>
+  if (!question) return <div className="p-8">読み込み中...またはデータなし</div>
+
   return (
     <div className="mx-auto max-w-2xl p-8">
-      <h1 className="mb-4 text-2xl font-bold">RAG生成質問の確認</h1>
+      <div className="mb-6 flex items-center justify-between border-b pb-2">
+        <h1 className="text-2xl font-bold">🛠️ Latest RAG Debug</h1>
+        <span className="rounded bg-green-100 px-2 py-1 text-xs text-green-700">
+          Auto-Fetch
+        </span>
+      </div>
 
-      <div className="rounded-lg border border-gray-200 bg-white p-6 shadow">
-        <div className="mb-4">
-          <span className="text-sm font-semibold uppercase tracking-wide text-blue-600">
+      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="mb-6 flex items-center justify-between">
+          <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold uppercase text-blue-700">
             {question.problem_type}
           </span>
-          <p className="mt-2 italic text-gray-600">「{question.context}」</p>
+          <span className="font-mono text-xs text-gray-400">
+            ID: {question.id}
+          </span>
         </div>
 
-        <div className="mb-4 rounded-md bg-blue-50 p-4">
-          <p className="font-medium text-blue-900">AIが生成した質問：</p>
-          <p className="text-lg font-semibold text-blue-800">
+        <div className="mb-6">
+          <p className="mb-1 text-xs font-semibold text-gray-400">
+            USER CONTEXT:
+          </p>
+          <div className="rounded bg-gray-50 p-3 italic leading-relaxed text-gray-700">
+            「{question.context}」
+          </div>
+        </div>
+
+        <div className="mb-6 rounded-lg border border-indigo-100 bg-indigo-50 p-5">
+          <p className="mb-2 text-xs font-bold text-indigo-900">
+            GENERATED QUESTION:
+          </p>
+          <p className="whitespace-pre-wrap text-lg font-bold leading-snug text-indigo-800">
             {question.generated_question}
           </p>
         </div>
 
-        <div className="border-t pt-4 text-sm text-gray-500">
-          <p>参照資料: {question.generated_reference}</p>
-          <p className="mt-2">ステータス: {question.status}</p>
+        <div className="space-y-4 border-t pt-4 text-sm text-gray-500">
+          <div>
+            <p className="text-xs font-semibold text-gray-400">REFERENCE:</p>
+            <div className="mt-1 whitespace-pre-wrap leading-relaxed">
+              {question.generated_reference || 'No reference found'}
+            </div>
+          </div>
+          <div className="flex gap-6 rounded bg-gray-50 p-2 font-mono text-xs">
+            <p>STATUS: {question.status}</p>
+            <p>
+              CREATED: {new Date(question.created_at).toLocaleString('ja-JP')}
+            </p>
+          </div>
         </div>
       </div>
     </div>

@@ -3,7 +3,7 @@
 // 監視するためのものです。削除しないでください。
 
 import { it, test, expect, vi } from 'vitest'
-import { getQuestion } from '@/features/question/api'
+import { fetchQuestion } from '@/features/question/questionApi'
 
 test('Frontend Baseline Test', () => {
   const status = 'ready'
@@ -19,6 +19,7 @@ it('正常にデータを取得できること', async () => {
     json: () => Promise.resolve(mockData),
   })
 
-  const result = await getQuestion('uuid-123')
+  const result = await fetchQuestion('uuid-123')
   expect(result.id).toBe('uuid-123')
+  expect(result.generated_question).toBe('テスト質問')
 })

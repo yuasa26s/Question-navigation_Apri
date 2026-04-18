@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 from django.http import JsonResponse
@@ -13,6 +15,8 @@ from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from .utils import set_auth_cookie
+
+logger = logging.getLogger(__name__)
 
 
 # 1. ユーザー情報取得 (JWT用)
@@ -82,10 +86,39 @@ def login_view(request):
     if user is None:
         return JsonResponse({"detail": "Invalid credentials"}, status=401)
 
+    # --- プロファイルと組織の存在チェック ---
+    profile = getattr(user, "profile", None)
+    # organization が profile に紐付いているかも同時に確認
+    org = getattr(profile, "organization", None) if profile else None
+
+    if not profile or not org:
+        # データ不整合
+        logger.error(f"Data inconsistency: User {user.email} has no profile or organization.")
+        return JsonResponse(
+            {"detail": "User configuration is incomplete. Please contact support."},
+            status=400,  # MVP構成では403は返さない
+        )
+
+    # ここまで来れば安全にアクセス可能
+    role = profile.role
+    org_name = org.name
+
     # --- トークン生成 ---
     refresh = RefreshToken.for_user(user)
 
-    response = JsonResponse({"detail": "Successfully logged in."}, status=200)
+    refresh["role"] = role  # リフレッシュトークンにも入れる場合
+    refresh.access_token["role"] = role  # アクセストークンに role を注入
+
+    response = JsonResponse(
+        {
+            "detail": "Successfully logged in.",
+            "id": user.id,
+            "email": user.email,
+            "role": role,
+            "organization_name": org_name,
+        },
+        status=200,
+    )
 
     # 共通関数でクッキーをセット（DRY原則の適用）
     set_auth_cookie(response, refresh.access_token, is_refresh=False)

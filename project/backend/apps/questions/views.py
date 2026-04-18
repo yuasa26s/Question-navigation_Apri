@@ -150,24 +150,19 @@ def generate_question(request, pk):
     question.save(update_fields=["status"])
 
     try:
-        from apps.rag.logic.rag_service import (
-            generate_question_text,
-            search_relevant_documents,
+        from apps.rag.logic.rag_service import RagService
+
+        service = RagService()
+
+        reference_docs = service.search_relevant_documents(
+            query_text=question.context, organization_id=question.organization.id
         )
 
-        reference_docs = search_relevant_documents(
-            context=question.context,
+        result = service.generate_question_text(
             problem_type=question.problem_type,
-            organization=question.organization,
-        )
-
-        result = generate_question_text(
-            user_input={
-                "context": question.context,
-                "tried": question.tried,
-                "problem_type": question.problem_type,
-            },
-            reference_docs=reference_docs,
+            tried=question.tried,
+            context=question.context,
+            reference_documents=reference_docs,
         )
 
         with transaction.atomic():
@@ -210,6 +205,7 @@ def generate_question(request, pk):
 def refine_question(request, pk):
     """
     文体を調整する
+    処理は非同期タスク(refine_question_task)へ委譲する
     """
     question = get_question_or_404(pk, request.user)
 
@@ -225,32 +221,24 @@ def refine_question(request, pk):
 
     tone = serializer.validated_data["tone"]
     question.status = "processing"
+    question.error_message = None  # 再試行時にエラーメッセージ削除
     question.save(update_fields=["status"])
 
     try:
-        from apps.rag.logic.rag_service import refine_question_text
+        from apps.rag.tasks import refine_question_task
 
-        result = refine_question_text(
-            original_question=question.generated_question,
-            tone=tone,
-        )
-
-        with transaction.atomic():
-            question.generated_question = result.get("question", question.generated_question)
-            question.status = "completed"
-            question.save(update_fields=["generated_question", "status", "updated_at"])
+        refine_question_task.delay(str(question.id), tone)
 
     except Exception as e:
         question.status = "failed"
-        question.error_message = str(e)
+        question.error_message = f"Task queuing failed: {str(e)}"
         question.save(update_fields=["status", "error_message", "updated_at"])
 
         return Response(
             {"detail": "文体調整に失敗しました。", "code": "refine_failed"},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
-
-    return Response(QuestionSerializer(question).data, status=status.HTTP_200_OK)
+    return Response(QuestionSerializer(question).data, status=status.HTTP_202_ACCEPTED)
 
 
 # ----------------------------------------------------------------
