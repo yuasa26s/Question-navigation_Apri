@@ -7,10 +7,11 @@ export const useStripePayment = () => {
     setLoading(true)
     try {
       // 1. 決済セッション作成エンドポイントを叩く
-      const res = await fetch('/api/payments/checkout/', {
+      const res = await fetch('/api/payments/create-checkout-session/', { 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-      })
+        credentials: 'include',
+      });
 
       if (!res.ok) throw new Error('決済セッションの作成に失敗しました')
 

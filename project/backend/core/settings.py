@@ -179,3 +179,6 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 # Cookieのやり取りを許可
 CORS_ALLOW_CREDENTIALS = True
+
+# Djangoが勝手にスラッシュを補完してリダイレクト停止
+APPEND_SLASH = False
