@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { fetchCsrfToken } from '../auth/authApi'
 
 export const useStripePayment = () => {
   const [loading, setLoading] = useState(false)
@@ -6,12 +7,17 @@ export const useStripePayment = () => {
   const startCheckout = async () => {
     setLoading(true)
     try {
+      const csrfToken = await fetchCsrfToken()
+
       // 1. 決済セッション作成エンドポイントを叩く
-      const res = await fetch('/api/payments/create-checkout-session/', { 
+      const res = await fetch('/api/payments/create-checkout-session/', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrfToken,
+        },
         credentials: 'include',
-      });
+      })
 
       if (!res.ok) throw new Error('決済セッションの作成に失敗しました')
 

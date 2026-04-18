@@ -182,3 +182,8 @@ CORS_ALLOW_CREDENTIALS = True
 
 # Djangoが勝手にスラッシュを補完してリダイレクト停止
 APPEND_SLASH = False
+
+# ダッシュボード表示用単価
+STRIPE_COST_TRIAL = int(os.getenv("STRIPE_COST_TRIAL", 0))
+STRIPE_COST_BASIC = int(os.getenv("STRIPE_COST_BASIC", 1000))
+STRIPE_COST_PREMIUM = int(os.getenv("STRIPE_COST_PREMIUM", 3000))

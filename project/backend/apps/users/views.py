@@ -36,6 +36,9 @@ class UserMeView(APIView):
                 {"detail": "User configuration is incomplete."}, status=status.HTTP_404_NOT_FOUND
             )
 
+        is_admin = profile.role == "admin"
+        billing_data = org.get_billing_summary() if is_admin else None
+
         return Response(
             {
                 "id": user.id,
@@ -50,6 +53,10 @@ class UserMeView(APIView):
                         "current_period_end": (
                             org.current_period_end.isoformat() if org.current_period_end else None
                         ),
+                        "active_user_count": (
+                            billing_data["active_user_count"] if is_admin else None
+                        ),
+                        "total_amount": billing_data["total_amount"] if is_admin else None,
                     },
                 },
             }
