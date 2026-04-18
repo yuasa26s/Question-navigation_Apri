@@ -23,10 +23,22 @@ export default function InterviewPage() {
 
   // 2. 「次へ進む」時の保存ロジック
   const handleNext = () => {
+    const actionMap: Record<string, string> = {
+      マニュアルを読んだ: 'manual',
+      検索した: 'search',
+      同僚に聞いた: 'colleague',
+      自分で試行した: 'trial',
+      何も試していない: 'none',
+    }
+
+    // 選ばれたものすべてを @@key@@ 形式の文字列にする
+    const actionTags = q3.map((val) => `@@${actionMap[val]}@@`).join(' ')
+
     const summary = [
       q1 ? `理解度:${q1}` : '',
       q2 ? `停止場所:${q2}` : '',
       q3.length > 0 ? `試行:${q3.join(',')}` : '',
+      actionTags, // 例: "@@manual@@ @@search@@" が入る
     ]
       .filter(Boolean)
       .join(' / ')

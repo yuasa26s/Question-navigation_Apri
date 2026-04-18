@@ -1,4 +1,5 @@
 import { getBaseUrl } from '@/lib/utils/api'
+import { apiClient } from '@/lib/utils/apiClient'
 
 /**
  * 1. CSRFトークン取得
@@ -18,66 +19,45 @@ export async function fetchCsrfToken(): Promise<string> {
 
 /**
  * 2. ログイン実行
+ * CSRF取得とヘッダー付与は apiClient が自動で行います
  */
 export async function login(email: string, password: string) {
-  const baseUrl = getBaseUrl()
-
-  // 先にCSRFを取得
-  const csrfToken = await fetchCsrfToken()
-
-  const res = await fetch(`${baseUrl}/api/auth/login/`, {
-    method: 'POST',
-    credentials: 'include', // バックエンドからのSet-Cookie(JWT)を受け取るために必須
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRFToken': csrfToken, // Djangoのセキュリティチェック用
-    },
-    body: JSON.stringify({ email, password }),
-  })
-
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => ({}))
-    throw new Error(errorData.detail || 'Login failed')
+  try {
+    const { data } = await apiClient('/api/auth/login/', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    })
+    return data
+  } catch (error: unknown) {
+    console.error('Login failed:', error)
+    throw error
   }
-
-  return res.json()
 }
 
 /**
  * 3. ユーザー情報取得 (疎通確認のメイン)
  */
 export async function fetchMe() {
-  const baseUrl = getBaseUrl()
-  const res = await fetch(`${baseUrl}/api/auth/me/`, {
-    method: 'GET',
-    credentials: 'include', // ブラウザに保存されたJWT Cookieを自動送信する
-  })
-
-  if (!res.ok) {
-    throw new Error('Unauthorized')
+  try {
+    const { data } = await apiClient('/api/auth/me/')
+    return data
+  } catch (error: unknown) {
+    console.error('Unauthorized', error)
+    throw error
   }
-
-  return res.json()
 }
 
 /**
  * 4. ログアウト
  */
 export async function logout() {
-  const baseUrl = getBaseUrl()
-  const csrfToken = await fetchCsrfToken()
-
-  const res = await fetch(`${baseUrl}/api/auth/logout/`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRFToken': csrfToken,
-    },
-  })
-
-  if (!res.ok) {
-    throw new Error('ログアウトに失敗しました')
+  try {
+    const { data } = await apiClient('/api/auth/logout/', {
+      method: 'POST',
+    })
+    return data
+  } catch (error: unknown) {
+    console.error('ログアウトに失敗しました', error)
+    throw error
   }
-  return res.json()
 }
