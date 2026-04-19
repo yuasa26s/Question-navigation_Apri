@@ -21,7 +21,7 @@ export default function PaymentSuccessPage() {
 
         <div className="mt-20 flex justify-end">
           <Link
-            href="/questions/dashboard"
+            href="/admin/dashboard"
             className="rounded-md bg-[#a8f08f] px-8 py-4 text-center text-lg font-bold text-gray-900"
           >
             ダッシュボードに戻る

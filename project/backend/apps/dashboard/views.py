@@ -42,6 +42,7 @@ class AdminDashboardAPIView(APIView):
         # 集計
         block = OrgAggregator._block_analysis(qs)
         trends = OrgAggregator._trends(qs)
+        user_insights = OrgAggregator._user_insights(organization, qs)
         total = qs.count()
         today = date.today()
         this_month = qs.filter(
@@ -51,7 +52,13 @@ class AdminDashboardAPIView(APIView):
 
         summary_cards = [
             {"title": "総質問数", "value": str(total), "sub": f"今月 {this_month}件"},
-            {"title": "平均詰まり時期", "value": "入社2週目", "sub": "データより算出"},
+            {
+                "title": "平均詰まり時期",
+                "value": OrgAggregator._calc_block_timing_label(
+                    UserProfile.objects.filter(organization=organization), qs
+                ),
+                "sub": "データより算出",
+            },
             {
                 "title": "注力すべき改善策",
                 "value": OrgAggregator._suggest_improvement_title(qs),
@@ -67,8 +74,8 @@ class AdminDashboardAPIView(APIView):
 
         history = trends["question_creation_history"]
         chart_data = {
-            "weekly_labels": [h["month"] for h in history],
-            "weekly_counts": [h["count"] for h in history],
+            "monthly_labels": [h["month"] for h in history],
+            "monthly_counts": [h["count"] for h in history],
         }
 
         return Response(
@@ -76,6 +83,8 @@ class AdminDashboardAPIView(APIView):
                 "summary_cards": summary_cards,
                 "stuck_type_rows": stuck_type_rows,
                 "chart_data": chart_data,
+                "block_analysis": block,
+                "user_insights": user_insights,
                 "manual_proposals": OrgAggregator._manual_proposals(qs),
             },
             status=status.HTTP_200_OK,

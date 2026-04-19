@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from django.db.models import Count, Min, Q
 from django.db.models.functions import TruncMonth
@@ -69,6 +69,11 @@ class OrgAggregator:
 
     @staticmethod
     def _block_analysis(qs) -> dict:
+        from datetime import date
+
+        today = date.today()
+        current_month_qs = qs.filter(created_at__year=today.year, created_at__month=today.month)
+
         LABELS = {
             "terminology": "用語理解不足",
             "procedure": "手順理解不足",
@@ -102,46 +107,61 @@ class OrgAggregator:
         }
         step_block_counts = [
             {
-                "step": "詰まりタイプ選択",
-                "count": qs.exclude(problem_type__isnull=True).count(),
+                "name": "詰まりタイプ選択",
+                "value": current_month_qs.exclude(problem_type__isnull=True).count(),
             },
             {
-                "step": "フリーテキスト",
-                "count": qs.filter(
-                    status__in=["draft", "processing", "completed", "failed"]
+                "name": "誘導質問",
+                "value": current_month_qs.exclude(Q(tried__isnull=True) | Q(tried="")).count(),
+            },
+            {
+                "name": "フリーテキスト",
+                "value": current_month_qs.exclude(status="draft").count(),
+            },
+            {
+                "name": "質問生成",
+                "value": current_month_qs.filter(
+                    status__in=["processing", "completed", "failed"]
                 ).count(),
             },
-            {
-                "step": "質問生成",
-                "count": qs.filter(status__in=["processing", "completed", "failed"]).count(),
-            },
-            {"step": "文体調整", "count": qs.filter(status="completed").count()},
+            {"name": "文体調整", "value": current_month_qs.filter(status="completed").count()},
         ]
+        ACTION_LABELS = {
+            "manual": "マニュアル確認",
+            "search": "検索活用",
+            "colleague": "同僚相談",
+            "trial": "自己試行",
+            "none": "未実施",
+        }
+
+        action_stats = []
+        for key, label in ACTION_LABELS.items():
+            count = qs.filter(tried__contains=f"@@{key}@@").count()
+
+            percent = round((count / total * 100)) if total > 0 else 0
+            action_stats.append({"key": key, "label": label, "percent": percent})
         return {
             "type_ranking": type_ranking,
             "pre_question_actions": pre_question_actions,
             "step_block_counts": step_block_counts,
+            "action_stats": action_stats,
         }
 
     @staticmethod
     def _trends(qs) -> dict:
-        monthly = (
-            qs.annotate(month=TruncMonth("created_at"))
-            .values("month")
+        monthly_data = (
+            qs.annotate(month_date=TruncMonth("created_at"))
+            .values("month_date")
             .annotate(count=Count("id"))
-            .order_by("month")
+            .order_by("month_date")
         )
-        history = [
-            {
-                "month": (
-                    r["month"].strftime("%-m月")
-                    if r["month"].month != 1
-                    else r["month"].strftime("%y年%-m月")
-                ),
-                "count": r["count"],
-            }
-            for r in monthly
-        ]
+
+        history = []
+        for entry in monthly_data:
+            if entry["month_date"]:
+                history.append(
+                    {"month": entry["month_date"].strftime("%Y/%m"), "count": entry["count"]}
+                )
         return {"question_creation_history": history}
 
     @staticmethod
@@ -149,7 +169,7 @@ class OrgAggregator:
         LABELS = {
             "terminology": "用語理解不足",
             "procedure": "手順理解不足",
-            "error": "エラー",
+            "error": "エラー解消",
             "prerequisite": "前提知識不足",
             "understanding": "状況理解不足",
             "unclassified": "未分類",
@@ -178,7 +198,11 @@ class OrgAggregator:
             main_block = LABELS.get(top_type_map.get(profile.user_id, ""), "なし")
             insights.append(
                 {
-                    "name": profile.user.get_full_name() or profile.user.username,
+                    "name": (
+                        f"{profile.user.last_name} {profile.user.first_name}"
+                        if profile.user.last_name
+                        else profile.user.username
+                    ),
                     "team": profile.department or "未設定",
                     "role": profile.role,
                     "tenure": OrgAggregator._tenure_label(profile),
@@ -211,7 +235,11 @@ class OrgAggregator:
     def _tenure_label(profile) -> str:
         if not profile.joined_at:
             return "不明"
-        delta = (date.today() - profile.joined_at).days
+
+        joined_at = (
+            profile.joined_at.date() if hasattr(profile.joined_at, "date") else profile.joined_at
+        )
+        delta = (date.today() - joined_at).days
         weeks = delta // 7
         return f"入社{weeks + 1}週目" if weeks < 4 else f"入社{delta // 30}ヶ月目"
 
@@ -226,8 +254,17 @@ class OrgAggregator:
         for profile in profiles:
             if not profile.joined_at or profile.user_id not in first_qs_map:
                 continue
-            delta = (first_qs_map[profile.user_id] - profile.joined_at).days
-            week_counts.append(delta // 7)
+            f_date = first_qs_map[profile.user_id]
+            if isinstance(f_date, datetime):
+                f_date = f_date.date()
+
+            j_date = profile.joined_at
+            if isinstance(j_date, datetime):
+                j_date = j_date.date()
+
+            delta_days = (f_date - j_date).days
+            week_counts.append(max(0, delta_days) // 7)
+
         if not week_counts:
             return "データなし"
         week_counts.sort()
