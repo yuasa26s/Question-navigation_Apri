@@ -20,7 +20,7 @@ export default function RecentQuestionsTable({ questions }: Props) {
           {['フィルター', '⊞', '📅'].map((icon) => (
             <button
               key={icon}
-              className="rounded border border-gray-200 px-2 py-1 text-xs text-gray-500 hover:bg-gray-50"
+              className="cursor-pointer rounded border border-gray-200 px-2 py-1 text-xs text-gray-500 hover:bg-gray-50"
             >
               {icon}
             </button>

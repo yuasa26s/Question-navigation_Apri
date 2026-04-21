@@ -25,7 +25,7 @@ export const usePaymentStatus = () => {
 
         if (org) {
           // 1. バックエンドの get_billing_summary から届いた値を直接取得
-          // (Adminでない場合は null が返ってくる想定)
+          // (Adminでない場合は null が返ってくる
           const activeUserCount = org.active_user_count
           const totalAmount = org.total_amount
 

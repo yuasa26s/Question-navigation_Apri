@@ -24,7 +24,7 @@ export const LogoutButton = () => {
       <button
         type="button"
         onClick={handleLogout}
-        className="rounded bg-gray-200 px-4 py-1 text-gray-600 transition hover:bg-gray-300"
+        className="cursor-pointer rounded bg-gray-200 px-4 py-1 text-gray-600 transition hover:bg-gray-300"
       >
         ログアウト
       </button>

@@ -145,7 +145,7 @@ export default function InterviewPage() {
           <div className="mt-6 flex w-full max-w-xl justify-end">
             <button
               onClick={handleNext}
-              className="rounded-md bg-yellow-200 px-10 py-3 font-bold transition-all hover:opacity-80 active:scale-95"
+              className="cursor-pointer rounded-md bg-yellow-200 px-10 py-3 font-bold transition-all hover:opacity-80 active:scale-95"
             >
               次へ進む
             </button>

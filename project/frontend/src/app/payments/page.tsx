@@ -11,20 +11,21 @@ export default function PaymentsPage() {
   const { startCheckout, loading: checkoutLoading } = useStripePayment()
 
   return (
-    <main className="min-h-screen bg-[#f7f7f7]">
+    <main className="min-h-screen bg-[#f5f5f5] px-6 py-8">
+      <div className="mx-auto max-w-7xl">
       <PaymentHeader />
 
       <div className="mx-auto max-w-7xl px-10 py-14">
         {/* カードエリア */}
         <section className="grid gap-6 md:grid-cols-3">
           <PaymentCard
-            title="利用料金"
+            title="月額利用料金"
             value={data.amount}
             sub={`次回請求: ${data.nextBilling}`}
             isLoading={statusLoading}
           />
           <PaymentCard
-            title="利用人数"
+            title="現在の利用人数"
             value={data.userCount}
             sub="前月比 更新あり"
             isLoading={statusLoading}
@@ -42,20 +43,21 @@ export default function PaymentsPage() {
           <button
             onClick={startCheckout}
             disabled={checkoutLoading}
-            className="rounded-md bg-[#f1df6d] px-10 py-5 text-lg font-bold text-gray-900 hover:brightness-95 disabled:opacity-50"
+            className="cursor-pointer rounded-md bg-[#f1df6d] px-10 py-5 text-lg font-bold text-gray-900 hover:brightness-95 disabled:opacity-50"
           >
-            {checkoutLoading ? 'Stripeへ接続中...' : 'プラン・人数を変更する'}
+            {checkoutLoading ? 'Stripeへ接続中...' : '今月の決済に進む'}
           </button>
         </section>
 
         <div className="mt-24 flex justify-end">
           <Link
             href="/admin/dashboard"
-            className="rounded-md bg-[#a8f08f] px-8 py-4 font-bold text-gray-900"
+            className="rounded-md bg-[#ADE830] px-8 py-4 font-bold text-gray-900"
           >
             ダッシュボードに戻る
           </Link>
         </div>
+      </div>
       </div>
     </main>
   )

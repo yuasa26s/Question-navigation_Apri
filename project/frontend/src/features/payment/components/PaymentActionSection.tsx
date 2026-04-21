@@ -18,7 +18,7 @@ export const PaymentActionSection = () => {
             <br />
             利用人数・プランを変更
             <br />
-            <span className="text-sm font-medium text-gray-700">
+            <span className="cursor-pointer text-sm font-medium text-gray-700">
               （外部サイトへつながります）
             </span>
           </>

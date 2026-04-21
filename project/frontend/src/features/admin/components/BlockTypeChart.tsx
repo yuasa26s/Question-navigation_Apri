@@ -10,11 +10,11 @@ export const BlockTypeChart = ({
   actionStats = [],
 }: Props) => {
   const actionColors: Record<string, string> = {
-    manual: '#eab308',
-    search: '#86efac',
-    colleague: '#3b82f6',
-    trial: '#a855f7',
-    none: '#f97316',
+  manual: '#FFD43D',
+  search: '#ADE830',
+  colleague: '#97D3FF',
+  trial: '#CDA6FF',
+  none: '#FF9696',
   }
 
   const getGradient = () => {

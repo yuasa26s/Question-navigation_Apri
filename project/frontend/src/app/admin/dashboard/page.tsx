@@ -104,136 +104,146 @@ export default function DashboardPage() {
     loadData()
   }, [])
 
-  if (isLoading)
-    return <div className="p-10 text-center">データを読み込み中...</div>
+  if (isLoading || !data) {
+    return (
+      <main className="min-h-screen bg-[#f5f5f5] px-6 py-8">
+        <div className="mx-auto max-w-7xl">
+          <AdminHeader />
+          <div className="mt-2 flex h-[600px] flex-col items-center justify-center rounded-2xl bg-white shadow-sm border border-gray-100">
+            <div className="h-12 w-12 animate-spin rounded-full border-4 border-[#e9d66f] border-t-transparent"></div>
+            <p className="mt-6 text-lg font-bold text-gray-700">全ログデータの分析中...</p>
+            <p className="mt-2 text-sm text-gray-400">これには数秒かかる場合があります。しばらくお待ちください。</p>
+          </div>
+        </div>
+      </main>
+    )
+  }
 
   const barChartData = data?.block_analysis?.step_block_counts ?? mockBar
 
-  const lineChartData =
-    data?.chart_data?.monthly_labels?.map((label, index) => ({
-      name: label,
-      value: data.chart_data.monthly_counts[index],
-    })) ?? []
+  const lineChartData = data?.chart_data?.monthly_labels?.map((label, index) => ({
+    name: label,
+    value: data.chart_data.monthly_counts[index] || 0,
+  })) ?? []
 
   const displaySummary: SummaryCardData[] = data?.summary_cards ?? mockSummary
   const displayStuckRows: StuckTypeRow[] = data?.stuck_type_rows ?? mockStuck
 
   return (
-    <main className="min-h-screen bg-[#f5f5f5] px-6 py-8">
-      <div className="mx-auto max-w-7xl">
-        {/* ヘッダー */}
-        <AdminHeader title="全体ダッシュボード（管理者）" />
+      <main className="min-h-screen bg-[#f5f5f5] px-6 py-8">
+        <div className="mx-auto max-w-7xl">
+          {/* ヘッダーはグレーの上に直接置く */}
+          <AdminHeader />
 
-        <section className="bg-white px-10 py-8">
-          {/* 上部ボタン・検索 */}
-          <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <button
-              onClick={() => router.push('/payments')}
-              className="w-full rounded-xl bg-[#e9d66f] px-6 py-5 text-lg font-bold text-gray-900 shadow-sm transition hover:opacity-90 lg:w-[240px]"
-            >
-              プラン・利用人数を
-              <br />
-              確認する
-            </button>
-            <div className="flex flex-1 flex-col gap-4 lg:flex-row lg:items-center lg:justify-end">
-              <input
-                type="text"
-                placeholder="検索..."
-                className="h-11 w-full rounded-lg border border-gray-200 px-4 text-sm outline-none lg:max-w-xs"
-              />
-            </div>
-          </div>
-
-          {/* サマリーカード */}
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {displaySummary.map((card) => (
-              <SummaryCard
-                key={card.title}
-                title={card.title}
-                value={card.value}
-                sub={card.sub}
-              />
-            ))}
-          </div>
-
-          {/* 中段：詰まりタイプ表 + 棒グラフ */}
-          <div className="mt-6 grid gap-6 xl:grid-cols-12">
-            <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm xl:col-span-5">
-              <h2 className="text-sm font-bold text-gray-800">
-                詰まりタイプの割合（組織全体）
-              </h2>
-              <div className="mt-4 overflow-hidden rounded-lg border border-gray-100">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-gray-50 text-gray-500">
-                    <tr>
-                      <th className="px-4 py-3">上位</th>
-                      <th className="px-4 py-3">質問生成数</th>
-                      <th className="px-4 py-3">変動</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(displayStuckRows || []).slice(0, 3).map((row) => (
-                      <tr key={row.label} className="border-t border-gray-100">
-                        <td className="px-4 py-3 text-gray-700">{row.label}</td>
-                        <td className="px-4 py-3 font-medium text-gray-900">
-                          {row.count}
-                        </td>
-                        <td className="px-4 py-3 text-gray-600">
-                          {row.change}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="mt-6">
-                <BlockTypeChart
-                  distribution={data?.block_analysis?.distribution ?? []}
-                  actionStats={data?.block_analysis?.action_stats ?? []}
+          {/* ここから白背景の大きな箱 */}
+          <div className="mt-2 bg-white px-10 py-10 rounded-2xl shadow-sm border border-gray-100">
+            
+            {/* 1. 上部ボタン・検索 */}
+            <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <button
+                onClick={() => router.push('/payments')}
+                className="cursor-pointer w-full rounded-xl bg-[#FFE380] px-6 py-5 text-lg font-bold text-gray-900 shadow-sm transition hover:opacity-90 lg:w-[240px]"
+              >
+                プラン・利用人数を
+                <br />
+                確認する
+              </button>
+              <div className="flex flex-1 flex-col gap-4 lg:flex-row lg:items-center lg:justify-end">
+                <input
+                  type="text"
+                  placeholder="検索..."
+                  className="h-11 w-full rounded-lg border border-gray-200 px-4 text-sm outline-none lg:max-w-xs"
                 />
               </div>
-            </section>
+            </div>
 
-            <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm xl:col-span-7">
-              <h2 className="text-sm font-bold text-gray-800">
-                ステップ別の詰まり数（組織全体）
-              </h2>
-              <DashboardBarChart data={barChartData} />
-            </section>
-          </div>
+            {/* 2. サマリーカード (白背景の上にさらにカードを載せる) */}
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              {displaySummary.map((card) => (
+                <SummaryCard key={card.title} {...card} />
+              ))}
+            </div>
 
-          {/* 下段：ユーザーリスト + 折れ線グラフ + マニュアル提案 */}
-          <div className="mt-6 grid gap-6 xl:grid-cols-12">
-            <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm xl:col-span-5">
-              <div style={{ height: '400px', overflowY: 'auto' }}>
-                <UserInsightList users={data?.user_insights ?? []} />
+            {/* 3. マニュアル改訂提案 */}
+            <section className="mt-8 rounded-xl border border-blue-100 bg-blue-50/30 p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <div className="h-5 w-1.5 bg-[#97D3FF] rounded-full"></div>
+                <h2 className="text-base font-bold text-gray-800">マニュアル改訂の提案</h2>
               </div>
+
+              {/* 条件分岐 */}
+              {(data?.manual_proposals ?? []).length > 0 ? (
+                <div className="grid gap-4 md:grid-cols-3">
+                  {(data?.manual_proposals ?? []).map((proposal, i) => (
+                    <div key={i} className="rounded-lg bg-white p-4 border border-blue-100 shadow-sm">
+                      <p className="text-sm leading-relaxed text-gray-700">・{proposal}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                /* データがない場合は一文だけ表示 */
+                <p className="text-sm text-gray-500 italic">現在、分析中のため、新しい改善提案はありません。</p>
+              )}
             </section>
 
-            <div className="flex flex-col gap-6 xl:col-span-7">
-              <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                <h2 className="text-sm font-bold text-gray-800">
-                  質問生成数の推移
-                </h2>
-                <DashboardLineChart data={lineChartData} />
+            {/* 4. 中段：詰まりタイプ(左) + 推移(右) */}
+            <div className="mt-8 grid gap-6 xl:grid-cols-12 items-stretch">
+              <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm xl:col-span-5 flex flex-col">
+                <h2 className="text-sm font-bold text-gray-800 mb-4">詰まりタイプの割合</h2>
+                <div className="overflow-hidden rounded-lg border border-gray-100">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-gray-50 text-gray-500">
+                      <tr>
+                        <th className="px-4 py-3">上位</th>
+                        <th className="px-4 py-3">生成数</th>
+                        <th className="px-4 py-3">変動</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(displayStuckRows || []).slice(0, 3).map((row) => (
+                        <tr key={row.label} className="border-t border-gray-100">
+                          <td className="px-4 py-3 text-gray-700">{row.label}</td>
+                          <td className="px-4 py-3 font-medium text-gray-900">{row.count}</td>
+                          <td className="px-4 py-3 text-gray-600 text-xs">{row.change}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="mt-6 flex-grow">
+                  <BlockTypeChart
+                    distribution={data?.block_analysis?.distribution ?? []}
+                    actionStats={data?.block_analysis?.action_stats ?? []}
+                  />
+                </div>
               </section>
 
-              <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                <h2 className="text-sm font-bold text-gray-800">
-                  マニュアル改訂提案
-                </h2>
-                <div className="mt-4 space-y-2 text-sm text-gray-700">
-                  {(data?.manual_proposals ?? []).map(
-                    (proposal: string, i: number) => (
-                      <p key={i}>・{proposal}</p>
-                    ),
-                  )}
+              <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm xl:col-span-7 flex flex-col">
+                <h2 className="text-sm font-bold text-gray-800 mb-4">質問生成数の推移</h2>
+                <div className="flex-grow min-h-[350px]">
+                  <DashboardLineChart data={lineChartData} />
                 </div>
               </section>
             </div>
-          </div>
-        </section>
-      </div>
-    </main>
-  )
-}
+
+            {/* 5. 下段：ユーザーリスト(左) + ステップ別(右) */}
+            <div className="mt-8 grid gap-6 xl:grid-cols-12 items-start">
+              <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm xl:col-span-5">
+                <h2 className="text-sm font-bold text-gray-800 mb-4">社員別詰まりの傾向</h2>
+                <div className="h-[400px] overflow-y-auto">
+                  <UserInsightList users={data?.user_insights ?? []} />
+                </div>
+              </section>
+
+              <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm xl:col-span-7">
+                <h2 className="text-sm font-bold text-gray-800 mb-2">ステップ別の詰まり数</h2>
+                <p className="text-xs text-gray-400 mb-4">※ 当月分の分析</p>
+                <DashboardBarChart data={barChartData} />
+              </section>
+            </div>
+            
+          </div> {/* 白背景の閉じタグ */}
+        </div> {/* max-w-7xlの閉じタグ */}
+      </main>
+    )
+  }
