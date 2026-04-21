@@ -120,7 +120,7 @@ export default function LoginForm() {
       <button
         type="submit"
         disabled={isLoading}
-        className="cursor-pointer h-12 w-full rounded bg-black text-[16px] font-bold text-white hover:bg-neutral-800 disabled:bg-neutral-400"
+        className="h-12 w-full cursor-pointer rounded bg-black text-[16px] font-bold text-white hover:bg-neutral-800 disabled:bg-neutral-400"
       >
         {isLoading ? 'ログイン中...' : 'ログイン実行'}
       </button>

@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Question } from '@/types/question'
 import { apiClient } from '@/lib/utils/apiClient'

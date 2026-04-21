@@ -14,7 +14,7 @@ export const AdminHeader = ({
   const displayName = userEmail?.split('@')[0] || '読み込み中...'
 
   return (
-    <header className="border-b border-gray-200 bg-white rounded-xl">
+    <header className="rounded-xl border-b border-gray-200 bg-white">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
         {/* 左側：タイトル*/}
         <div className="flex items-center gap-6">

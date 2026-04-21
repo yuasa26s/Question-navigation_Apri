@@ -1,20 +1,16 @@
 'use client'
 
 type Props = {
-  distribution: { key: string; label: string; count: number; trend: string }[]
   actionStats: { key: string; label: string; percent: number }[]
 }
 
-export const BlockTypeChart = ({
-  distribution = [],
-  actionStats = [],
-}: Props) => {
+export const BlockTypeChart = ({ actionStats = [] }: Props) => {
   const actionColors: Record<string, string> = {
-  manual: '#FFD43D',
-  search: '#ADE830',
-  colleague: '#97D3FF',
-  trial: '#CDA6FF',
-  none: '#FF9696',
+    manual: '#FFD43D',
+    search: '#ADE830',
+    colleague: '#97D3FF',
+    trial: '#CDA6FF',
+    none: '#FF9696',
   }
 
   const getGradient = () => {
@@ -45,43 +41,7 @@ export const BlockTypeChart = ({
 
   return (
     <div className="space-y-6">
-      {/* 1. 詰まりタイプの割合テーブル*/}
-      {/* 一時的に非表示
-      <div>
-        <h3 className="mb-3 text-[13px] font-bold text-gray-800">詰まりタイプの割合</h3>
-        <div className="overflow-hidden rounded-lg border border-gray-100 bg-white shadow-sm">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 text-[10px] font-bold uppercase text-gray-400">
-              <tr>
-                <th className="px-4 py-2">カテゴリー</th>
-                <th className="px-4 py-2 text-right">件数</th>
-                <th className="px-4 py-2 text-right">傾向</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {distribution.length > 0 ? (
-                distribution.map((item) => (
-                  <tr key={item.key} className={item.count >= 10 ? 'bg-blue-50/30' : ''}>
-                    <td className="px-4 py-2.5 text-gray-700">
-                      {item.label}
-                      {item.count >= 10 && (
-                        <span className="ml-2 inline-flex items-center rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-600">重要</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-2.5 text-right font-bold text-gray-900">{item.count}</td>
-                    <td className="px-4 py-2.5 text-right text-xs text-gray-400">{item.trend}</td>
-                  </tr>
-                ))
-              ) : (
-                <tr><td colSpan={3} className="py-8 text-center text-xs text-gray-400">データ収集中...</td></tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      */}
-
-      {/* 2. 試した行動の統計（円グラフ） */}
+      {/* 試した行動の統計（円グラフ） */}
       <div>
         <h3 className="mb-3 text-[13px] font-bold text-gray-800">
           試した行動の統計
