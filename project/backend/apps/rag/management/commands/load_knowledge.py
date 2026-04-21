@@ -17,7 +17,7 @@ class Command(BaseCommand):
         )
         # 管理者の取得（adminペルソナ鈴木ゆりさんを優先）
         admin_user = (
-            User.objects.filter(username="yuri.suzuki@a-system.com").first()
+            User.objects.filter(username="yuri.suzuki@example.com").first()
             or User.objects.filter(is_superuser=True).first()
         )
 
@@ -165,7 +165,7 @@ class Command(BaseCommand):
                 "title": "保守：バックアップの重要性",
                 "content": "DBのデータ操作を行う際は、必ず操作直前にスナップショット（バックアップ）を保存し、いつでも復旧できる状態にする。",
             },
-            # --- カテゴリ：ソフトスキル・お作法 ---
+            # --- カテゴリ：ソフトスキル ---
             {
                 "title": "質問：15分ルール",
                 "content": "自力で調べて15分経っても解決しない場合は、詰まっている内容・試したことを整理して、メンターやチームに質問すること。",

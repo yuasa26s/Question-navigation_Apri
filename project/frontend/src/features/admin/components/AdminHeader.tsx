@@ -2,6 +2,7 @@
 
 import { useUser } from '@/features/auth/useUser'
 import { LogoutButton } from '@/features/auth/components/LogoutButton'
+import Image from 'next/image'
 
 type Props = {
   title?: string
@@ -17,10 +18,22 @@ export const AdminHeader = ({
     <header className="rounded-xl border-b border-gray-200 bg-white">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
         {/* 左側：タイトル*/}
-        <div className="flex items-center gap-6">
-          <h1 className="border-gray-300 pl-6 text-sm font-bold text-gray-900">
-            {title}
-          </h1>
+        <div className="flex items-center gap-4">
+          <Image
+            src="/images/nabi-logo.png"
+            alt="しつもんナビ"
+            height={40}
+            width={100}
+            className="object-contain"
+            priority
+          />
+
+          <div className="h-6 w-[1px] bg-gray-200"></div>
+          <div className="flex items-center gap-6">
+            <h1 className="border-gray-300 pl-6 text-sm font-bold text-gray-900">
+              {title}
+            </h1>
+          </div>
         </div>
 
         {/* 右側：ログイン情報と操作 */}

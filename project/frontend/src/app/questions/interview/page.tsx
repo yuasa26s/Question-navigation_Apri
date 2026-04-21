@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '@/features/question/components/flow/Header'
 import { useQuestionStore } from '@/features/question/store/useQuestionStore'
+import { LuMessageSquareDashed } from 'react-icons/lu'
 
 export default function InterviewPage() {
   const router = useRouter()
@@ -50,7 +51,15 @@ export default function InterviewPage() {
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mx-auto w-full max-w-[1000px]">
-        <Header title="Step 2：💬  状況を少しだけ教えてください" />
+        <Header
+          title={
+            <div className="flex items-center gap-2">
+              <span>Step 2：</span>
+              <LuMessageSquareDashed className="text-[#004BB1]" size={24} />
+              <span>状況を少しだけ教えてください</span>
+            </div>
+          }
+        />
         <div className="flex flex-col items-center">
           {/* 説明テキスト */}
           <div className="mb-8 mt-10 text-center">
@@ -145,7 +154,12 @@ export default function InterviewPage() {
           <div className="mt-6 flex w-full max-w-xl justify-end">
             <button
               onClick={handleNext}
-              className="cursor-pointer rounded-md bg-yellow-200 px-10 py-3 font-bold transition-all hover:opacity-80 active:scale-95"
+              className="
+                cursor-pointer rounded-md bg-yellow-200 px-10 py-3 font-bold
+                text-gray-900 transition-all
+                hover:bg-yellow-300 hover:shadow-md
+                active:scale-95 active:bg-yellow-400
+              "
             >
               次へ進む
             </button>

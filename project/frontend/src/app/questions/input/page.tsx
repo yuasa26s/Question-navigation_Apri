@@ -3,6 +3,7 @@
 import Header from '@/features/question/components/flow/Header'
 import { useQuestionStore } from '@/features/question/store/useQuestionStore'
 import { useQuestionActions } from '@/features/question/useQuestionActions'
+import { LuPencilLine } from 'react-icons/lu'
 
 export default function InputPage() {
   const { context, setContext } = useQuestionStore()
@@ -11,7 +12,19 @@ export default function InputPage() {
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mx-auto w-full max-w-[1000px]">
-        <Header title="Step 3：✍️ 状況を自由に書いてください" />
+        <Header
+          title={
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-gray-400">Step 3：</span>
+              <LuPencilLine
+                className="shrink-0 text-[#004BB1]"
+                size={24}
+                strokeWidth={2}
+              />
+              <span className="font-bold">状況を自由に書いてください</span>
+            </div>
+          }
+        />
         <div className="flex flex-col items-center">
           {/* 説明テキスト */}
           <div className="mb-8 mt-10 text-center">
@@ -56,11 +69,11 @@ export default function InputPage() {
               <button
                 onClick={saveAndGenerate}
                 type="button"
-                disabled={context.length === 0}
+                disabled={context.length === 0 || isSubmitting}
                 className={`rounded-md px-10 py-3 font-bold transition-all ${
                   context.length === 0 || isSubmitting
                     ? 'cursor-not-allowed bg-gray-300 opacity-50'
-                    : 'bg-yellow-200 hover:opacity-80 active:scale-95'
+                    : 'cursor-pointer bg-yellow-200 hover:bg-yellow-300 hover:shadow-md active:scale-95'
                 }`}
               >
                 {isSubmitting ? '生成を開始しています...' : '次へ進む'}

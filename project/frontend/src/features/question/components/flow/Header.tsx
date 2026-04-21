@@ -7,7 +7,7 @@ import { LuGlobe } from 'react-icons/lu'
 import Image from 'next/image'
 
 type Props = {
-  title?: string
+  title?: React.ReactNode
 }
 
 export default function Header({ title }: Props) {

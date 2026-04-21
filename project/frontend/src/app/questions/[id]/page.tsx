@@ -9,6 +9,7 @@ import { Question } from '@/types/question'
 import { useQuestionResolve } from '@/features/question/useQuestionResolve'
 import ToneSelector from '@/features/question/components/flow/ToneSelector'
 import { apiClient } from '@/lib/utils/apiClient'
+import { LuBot } from 'react-icons/lu'
 
 export default function QuestionPage() {
   const params = useParams()
@@ -107,7 +108,7 @@ export default function QuestionPage() {
         <div className="text-center">
           <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-blue-500 border-t-transparent"></div>
           <p className="font-bold text-gray-500">
-            🤖 質問の骨格を読み込んでいます...
+            質問の骨格を読み込んでいます...
           </p>
         </div>
       </div>
@@ -119,7 +120,19 @@ export default function QuestionPage() {
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mx-auto w-full max-w-[1000px]">
         {/* ヘッダー */}
-        <Header title="Step 4：🤖 質問の骨格を自動生成しました" />
+        <Header
+          title={
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-gray-400">Step 4：</span>
+              <LuBot
+                className="shrink-0 text-[#004BB1]"
+                size={26}
+                strokeWidth={1.5}
+              />
+              <span className="font-bold">質問の骨格を自動生成しました</span>
+            </div>
+          }
+        />
 
         {/* 説明テキスト */}
         <div className="mb-8 mt-10 text-center">
@@ -152,12 +165,12 @@ export default function QuestionPage() {
             <ActionButton
               label={`入力内容を見直し\n再検索する`}
               href="/questions/input"
-              className="h-16 w-40 bg-gray-200 py-4 text-[12px] font-bold text-gray-700 transition-all hover:bg-gray-100"
+              className="h-16 w-40 cursor-pointer bg-gray-200 py-4 text-[12px] font-bold text-gray-700 transition-all hover:bg-gray-100"
             />
             <button
               onClick={() => handleResolve(question.id)}
               disabled={isResolving}
-              className="h-16 w-40 rounded-lg bg-green-200 py-4 text-[12px] font-bold text-gray-800 shadow-sm transition-all hover:bg-[#9FFFAB]"
+              className="h-16 w-40 cursor-pointer rounded-lg bg-[#d9f99d] px-8 py-4 text-center text-lg font-bold text-[#365314] text-gray-900 hover:shadow-md"
             >
               <p className="text-lg font-bold">
                 {isResolving ? '更新中...' : '解決した！'}
@@ -215,10 +228,10 @@ export default function QuestionPage() {
         </div>
 
         {/* 下部ボタン3つ */}
-        <div className="mt-8 flex justify-center gap-4 pb-10">
+        <div className="mt-8 flex justify-center gap-6 pb-10">
           <Link
             href="/home"
-            className="flex h-16 w-40 flex-col items-center justify-center rounded-lg bg-[#FFF2AD] py-4 text-center transition-all hover:bg-[#FFEC82] active:scale-95"
+            className="flex h-16 w-40 cursor-pointer flex-col items-center justify-center rounded-lg bg-[#f1df6d] py-4 text-center transition-all hover:bg-[#FFEC82] active:scale-95"
           >
             <p className="text-[14px] font-bold leading-tight text-gray-700">
               先輩に聞く
@@ -230,12 +243,12 @@ export default function QuestionPage() {
           <ActionButton
             label={`別の困りごとを\n整理する`}
             href="/home"
-            className="h-16 w-40  bg-gray-200 py-4 text-[12px] font-bold text-gray-700 transition-all hover:bg-gray-100"
+            className="h-16 w-40 cursor-pointer bg-gray-200 py-4 text-[12px] font-bold text-gray-700 transition-all hover:bg-gray-100"
           />
           <ActionButton
-            label={`ダッシュボードを\n見る`}
+            label={`ダッシュボード\nを見る`}
             href="/questions/dashboard"
-            className="h-16 w-40 bg-green-200 py-4 text-[12px] font-bold text-gray-800 shadow-sm transition-all hover:bg-[#9FFFAB]"
+            className="h-16 w-40 cursor-pointer bg-[#d9f99d] px-8 py-4 text-center text-lg font-bold text-[#365314] text-gray-900 hover:shadow-md"
           />
         </div>
       </div>
