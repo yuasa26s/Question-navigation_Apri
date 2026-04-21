@@ -29,7 +29,7 @@ export default function PaymentCancelPage() {
               プラン・人数変更を行う
               <br />
               <span className="text-sm font-medium text-gray-700">
-                （お手数ですが、ダッシュボードに戻ります）
+                （お手数ですが、決済画面に戻ります）
               </span>
             </Link>
           </div>
