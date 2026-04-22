@@ -33,7 +33,7 @@ export default function PaymentsPage() {
             <PaymentCard
               title="現在のプラン"
               value={data.planName}
-              sub={`利用開始: ${data.startDate}`}
+              sub={`1人あたり月額: ${data.unit_price}`}
               isLoading={statusLoading}
             />
           </section>

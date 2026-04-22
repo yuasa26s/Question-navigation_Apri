@@ -57,6 +57,7 @@ class UserMeView(APIView):
                             billing_data["active_user_count"] if is_admin else None
                         ),
                         "total_amount": billing_data["total_amount"] if is_admin else None,
+                        "unit_price": billing_data["unit_price"] if is_admin else None,
                     },
                 },
             }

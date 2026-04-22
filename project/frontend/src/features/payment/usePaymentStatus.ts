@@ -11,7 +11,7 @@ export const usePaymentStatus = () => {
     userCount: '確認中...',
     amount: '---',
     nextBilling: '-',
-    startDate: '-',
+    unit_price: '-',
     userName: '',
     organizationId: '',
   })
@@ -22,6 +22,7 @@ export const usePaymentStatus = () => {
         const resData = await fetchMe()
         const profile = resData?.profile
         const org = profile?.organization
+        const orgUnitPrice = org.unit_price
 
         if (org) {
           // 1. バックエンドの get_billing_summary から届いた値を直接取得
@@ -46,9 +47,10 @@ export const usePaymentStatus = () => {
             nextBilling: org.current_period_end
               ? new Date(org.current_period_end).toLocaleDateString('ja-JP')
               : '未設定',
-            startDate: org.created_at
-              ? new Date(org.created_at).toLocaleDateString('ja-JP')
-              : '未設定',
+            unit_price:
+              typeof orgUnitPrice === 'number'
+                ? `${orgUnitPrice.toLocaleString()}円`
+                : '---',
             userName: resData.email?.split('@')[0] || 'Unknown',
             organizationId: org.id,
           })

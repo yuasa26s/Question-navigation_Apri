@@ -87,7 +87,6 @@ export default function DashboardPage() {
         setIsLoading(true)
         const { data: resData } = await apiClient('/api/dashboard/admin/')
         setData(resData)
-        console.log('Raw Data from API:', resData)
       } catch (err) {
         console.error('Fetch error:', err)
       } finally {
