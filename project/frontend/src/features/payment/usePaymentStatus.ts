@@ -22,7 +22,7 @@ export const usePaymentStatus = () => {
         const resData = await fetchMe()
         const profile = resData?.profile
         const org = profile?.organization
-        const orgUnitPrice = org.unit_price
+        const orgUnitPrice = org?.unit_price ?? 0
 
         if (org) {
           // 1. バックエンドの get_billing_summary から届いた値を直接取得

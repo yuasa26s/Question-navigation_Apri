@@ -54,14 +54,13 @@ class Organization(models.Model):
         """
         # 人数カウントの公式
         count = self.profiles.filter(user__is_active=True).count()
-        active_user_count = max(count, 1)
 
         # 単価取得（settingsから数値を安全に取得）
         plan_upper = str(self.plan).upper()
         unit_price = getattr(settings, f"STRIPE_COST_{plan_upper}", 0)
 
         return {
-            "active_user_count": active_user_count,
+            "active_user_count": count,
             "unit_price": unit_price,
-            "total_amount": active_user_count * unit_price,
+            "total_amount": count * unit_price,
         }
