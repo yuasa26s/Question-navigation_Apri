@@ -26,6 +26,7 @@ class TestBillingSummary:
 
         res = org.get_billing_summary()
         assert res["active_user_count"] == 3
+        assert res["total_amount"] == 3 * res["unit_price"]
 
     def test_zero_users_results_in_zero_amount(self):
         """
