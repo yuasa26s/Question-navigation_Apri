@@ -1,3 +1,5 @@
+'use client'
+
 import Header from '@/features/question/components/flow/Header'
 import MenuCard from '@/features/question/components/flow/MenuCard'
 import SearchPanel from '@/features/question/components/flow/SearchPanel'
@@ -5,8 +7,8 @@ import ActionButton from '@/features/question/components/flow/ActionButton'
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <div className="mx-auto w-full max-w-[1000px]">
+    <div className="min-h-screen bg-[#f5f5f5] px-6 py-8">
+      <div className="mx-auto max-w-7xl">
         <Header />
         <p className="mt-10 text-center text-lg text-gray-500">
           言語化サポートツール
@@ -25,7 +27,7 @@ export default function Home() {
           <ActionButton
             label="ダッシュボードを見る"
             href="/questions/dashboard"
-            className="ml-142 bg-green-200 px-8 py-4 text-black transition-opacity hover:opacity-80"
+            className="ml-142 bg-[#d9f99d] px-8 py-4 text-[#365314] transition-opacity hover:opacity-80"
             description="過去の自分の質問履歴を確認します"
           />
         </div>

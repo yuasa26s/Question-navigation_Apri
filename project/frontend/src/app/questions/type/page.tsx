@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import Header from '@/features/question/components/flow/Header'
 import SelectionCard from '@/features/question/components/flow/SelectionCard'
 import { useQuestionStore } from '@/features/question/store/useQuestionStore'
+import { LuCompass } from 'react-icons/lu'
 
 export default function QuestionType() {
   const router = useRouter()
@@ -30,9 +31,17 @@ export default function QuestionType() {
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="mx-auto w-full max-w-[1000px]">
-        <Header title="Step 1：🧭 詰まりの種類を選ぶ" />
+        <Header
+          title={
+            <div className="flex items-center gap-2">
+              <span>Step 1：</span>
+              <LuCompass className="text-[#004BB1]" size={24} strokeWidth={2} />
+              <span>詰まりの種類を選ぶ</span>
+            </div>
+          }
+        />
         <div className="flex flex-col items-center p-8">
-          <div className="mt-25 mt-10 text-center">
+          <div className="mt-10 text-center">
             <p className="text-2xl font-bold text-gray-800">
               あなたの状況に最も近いものを選んでください。
             </p>

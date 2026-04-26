@@ -1,5 +1,6 @@
 import uuid
 
+from django.conf import settings
 from django.db import models
 
 
@@ -45,3 +46,21 @@ class Organization(models.Model):
 
     def __str__(self):
         return self.name
+
+    def get_billing_summary(self):
+        """
+        組織の現在の請求概算を計算して返す。
+        Admin用Viewや決済セッション作成時に再利用する。
+        """
+        # 人数カウントの公式
+        count = self.profiles.filter(user__is_active=True).count()
+
+        # 単価取得（settingsから数値を安全に取得）
+        plan_upper = str(self.plan).upper()
+        unit_price = getattr(settings, f"STRIPE_COST_{plan_upper}", 0)
+
+        return {
+            "active_user_count": count,
+            "unit_price": unit_price,
+            "total_amount": count * unit_price,
+        }

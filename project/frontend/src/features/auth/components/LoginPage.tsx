@@ -33,7 +33,7 @@ export default function LoginPage() {
 
           <button
             type="button"
-            className="flex h-12 w-full items-center justify-center gap-3 rounded border border-neutral-300 bg-white px-4 text-base font-medium text-neutral-800 hover:bg-neutral-50"
+            className="flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded border border-neutral-300 bg-white px-4 text-base font-medium text-neutral-800 hover:bg-neutral-50"
           >
             <span className="text-xl font-bold text-[#4285F4]">G</span>
             <span>Google</span>

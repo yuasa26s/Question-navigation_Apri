@@ -29,7 +29,8 @@ class CreateCheckoutSessionView(APIView):
         org = request.user.profile.organization
 
         # 2. 組織内のアクティブユーザー数をカウント
-        user_count = org.profiles.filter(user__is_active=True).count()
+        billing_summary = org.get_billing_summary()
+        user_count = billing_summary["active_user_count"]
 
         try:
             url = StripeService.create_checkout_session(org, user_count, org.plan)
